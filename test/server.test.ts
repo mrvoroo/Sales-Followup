@@ -82,8 +82,11 @@ describe('the booking page', () => {
     const s = sim.get({ action: 'fslots' }) as { ok: boolean; days: { dow: number; slots: { t: string; iso: string; free: boolean }[] }[] };
     expect(s.days.length).toBe(2);
     for (const d of s.days) {
-      const opens = d.dow === 5 ? '14:00' : '18:30';
+      const opens = d.dow === 5 ? '14:00' : d.dow === 6 ? '17:30' : '18:30';
       expect(d.slots.filter((x) => x.free).every((x) => x.t >= opens)).toBe(true);
+      expect(d.slots.some((x) => x.t === opens)).toBe(true);
+      const mins = d.slots.map((x) => Number(x.t.slice(0, 2)) * 60 + Number(x.t.slice(3)));
+      expect(mins.slice(1).every((m, i) => m - mins[i] === 60)).toBe(true);
     }
     const slot = s.days[0].slots.find((x) => x.free)!;
     const body = { action: 'fbook', name: 'سعد', business: 'معرض سعد', phone: '0553332221', email: 'saad@example.com', link: '@saad_furn', meeting_start_utc: slot.iso, answers: { reason: 'ودي أزيد الزيارات', clients: '10 - 30' } };
@@ -95,5 +98,11 @@ describe('the booking page', () => {
     expect(r.instagram).toBe('saad_furn');
     expect(sim.sheet('الحجوزات').data.length).toBe(2);
     expect(sim.mails.length).toBe(1);
+    const again2 = sim.get({ action: 'fslots' }) as { days: { slots: { iso: string; free: boolean }[] }[] };
+    expect(again2.days.flatMap((d) => d.slots).find((x) => x.iso === slot.iso)?.free).toBe(false);
+    sim.run('cancelLastTestBooking');
+    const after = sim.get({ action: 'fslots' }) as { days: { slots: { iso: string; free: boolean }[] }[] };
+    expect(after.days.flatMap((d) => d.slots).find((x) => x.iso === slot.iso)?.free).toBe(true);
+    expect(board().rows.find((x) => x.business === 'معرض سعد')).toBeUndefined();
   });
 });

@@ -86,6 +86,7 @@ function onOpen() {
     .addItem('① تجهيز النظام', 'setupSales')
     .addItem('② استيراد الليدز من الـ CRM', 'importFromCrm')
     .addItem('➕ إضافة مستخدم', 'addUserPrompt')
+    .addItem('❌ إلغاء حجز', 'cancelBookingPrompt')
     .addItem('🔄 استيراد كل ساعة (تشغيل)', 'enableHourlyImport')
     .addItem('⏸ إيقاف الاستيراد كل ساعة', 'disableHourlyImport')
     .addToUi();
@@ -368,7 +369,7 @@ const FU_DEFAULT_CFG_ = {
   bookingUrl: 'https://book.magmafyogp.com',
   dailyGoal: 15,
   hours: 24,                                   // the coach: a follow-up never waits more than 24 hours
-  schedule: { weekday: ['18:30', '22:00'], friday: ['14:00', '22:00'], grid: ['10:00', '22:00'], days: 2, leadHours: 2, step: 30 }, // first and last start time
+  schedule: { weekday: ['18:30', '21:30'], saturday: ['17:30', '21:30'], friday: ['14:00', '21:00'], grid: ['10:00', '22:00'], days: 2, leadHours: 2, step: 60 }, // first and last start time; one hour between meetings
   offer: null, packages: null                  // null = the ones in FollowupContent.gs
 };
 
@@ -733,26 +734,31 @@ function fuSlots_() {
   const now = new Date();
   const earliest = now.getTime() + (Number(sc.leadHours) || 2) * 3600e3;
   const horizon = new Date(now.getTime() + 9 * 86400e3);
-  const busy = {};
-  fuTable_(BOOK_SHEET_, BOOK_COLS_).rows.forEach((r) => { if (r.startIso && r.status !== 'ملغي') busy[new Date(r.startIso).toISOString()] = 1; });
+  const busy = [];
+  fuTable_(BOOK_SHEET_, BOOK_COLS_).rows.forEach((r) => { if (r.startIso && r.status !== 'ملغي') busy.push(new Date(r.startIso).getTime()); });
   let events = [];
   try {
     const cal = CalendarApp.getCalendarById(prop_('CALENDAR_ID', 'primary')) || CalendarApp.getDefaultCalendar();
     events = cal.getEvents(now, horizon).filter(eventBlocks_).map((ev) => [ev.getStartTime().getTime(), ev.getEndTime().getTime()]);
   } catch (err) { /* no calendar access yet: bookings tab only */ }
   const grid = [fuHm_(sc.grid[0]), fuHm_(sc.grid[1])];
+  const step = Number(sc.step) || 60;
+  const span = Math.max(minutes, step) * 60000; // a meeting keeps the whole hour free around it
   const out = [];
   for (let i = 0; i < 9 && out.length < (Number(sc.days) || 2); i++) {
     const ymd = Utilities.formatDate(new Date(now.getTime() + i * 86400e3), TZ_, 'yyyy-MM-dd');
-    const dow = new Date(ymd + 'T12:00:00Z').getUTCDay(); // 5 = Friday
-    const open = dow === 5 ? sc.friday : sc.weekday;
+    const dow = new Date(ymd + 'T12:00:00Z').getUTCDay(); // 5 = Friday, 6 = Saturday
+    const open = dow === 5 ? sc.friday : dow === 6 && sc.saturday ? sc.saturday : sc.weekday;
     const from = open ? fuHm_(open[0]) : 99999, to = open ? fuHm_(open[1]) : -1;
+    // The day's grid is lined up on its first open time, so «محجوز» hours and free hours share one rhythm.
+    let first = open ? from : grid[0];
+    while (first - step >= grid[0]) first -= step;
     const slots = [];
     let free = 0;
-    for (let m = grid[0]; m <= grid[1]; m += Number(sc.step) || 30) {
+    for (let m = first; m <= grid[1]; m += step) {
       const st = riyadhToUtc_(ymd, fuHmStr_(m));
-      const en = st.getTime() + minutes * 60000;
-      const ok = m >= from && m <= to && st.getTime() >= earliest && !busy[st.toISOString()] && !events.some((e) => e[0] < en && e[1] > st.getTime());
+      const a = st.getTime(), b = a + span;
+      const ok = m >= from && m <= to && a >= earliest && !busy.some((x) => x < b && x + span > a) && !events.some((e) => e[0] < b && e[1] > a);
       if (ok) free++;
       slots.push({ t: fuHmStr_(m), iso: st.toISOString(), free: ok });
     }
@@ -820,6 +826,35 @@ function fuBook_(b) {
   } catch (err) { logError_('book:mail', err, { id: booking.id }); }
   return { ok: true, bookingId: booking.id, meetLink: meetLink };
 }
+
+/** Cancels a booking: status «ملغي» (frees the slot) and deletes its calendar event. removeLead: also deletes the lead row (for test bookings). */
+function cancelBooking_(id, removeLead) {
+  return withLock_(() => {
+    const bt = fuTable_(BOOK_SHEET_, BOOK_COLS_);
+    const b = id ? bt.rows.filter((r) => String(r.id) === String(id))[0] : bt.rows.filter((r) => r.status !== 'ملغي').slice(-1)[0];
+    if (!b) throw new Error('الحجز مش موجود');
+    bt.update(b._row, { status: 'ملغي' });
+    if (b.eventId) {
+      try { const cal = CalendarApp.getCalendarById(prop_('CALENDAR_ID', 'primary')) || CalendarApp.getDefaultCalendar(); const ev = cal.getEventById(String(b.eventId)); if (ev) ev.deleteEvent(); }
+      catch (err) { logError_('cancel:calendar', err, { id: b.id }); }
+    }
+    if (removeLead && b.fuId) {
+      const fu = fuTable_(FU_SHEET_, FU_COLS_);
+      const r = fu.rows.filter((x) => x.id === b.fuId)[0];
+      if (r) fu.sheet.deleteRow(r._row);
+    }
+    return b.id;
+  });
+}
+function cancelBookingPrompt() {
+  const ui = SpreadsheetApp.getUi();
+  const r = ui.prompt('إلغاء حجز', 'اكتب ID الحجز من تبويب «الحجوزات» (مثلًا B-0001). لو فاضي: آخر حجز.', ui.ButtonSet.OK_CANCEL);
+  if (r.getSelectedButton() !== ui.Button.OK) return;
+  const del = ui.alert('حجز تجريبي؟', 'تمسح كمان الليد بتاعه من تبويب «الليدز»؟', ui.ButtonSet.YES_NO) === ui.Button.YES;
+  ui.alert('اتلغى ' + cancelBooking_(r.getResponseText().trim(), del) + ' ✅ والميعاد بقى متاح تاني.');
+}
+/** One-off: cancels the most recent booking and deletes its test lead. Run it from the Apps Script editor. */
+function cancelLastTestBooking() { return cancelBooking_('', true); }
 
 /** Calendar event with a Meet link (needs the «Google Calendar API» service added in Apps Script; without it: an event, no Meet link). */
 function createMeeting_(booking, d, notes) {

@@ -58,6 +58,7 @@ export class Sheet {
   insertRowsAfter(_a: number, n: number) { this.maxRows += n; }
   getRange(a: number | string, c = 1, nr = 1, nc = 1) { if (typeof a === 'string') return new Range(this, 1, 1); return new Range(this, a, c, nr, nc); }
   appendRow(row: Cell[]) { const r = this.getLastRow() + 1; row.forEach((x, i) => this.set(r, i + 1, x)); }
+  deleteRow(r: number) { this.data.splice(r - 1, 1); }
   deleteRows(r: number, n: number) { this.data.splice(r - 1, n); }
   clear() { this.data = []; }
   setRightToLeft() {} setFrozenRows() {} setRowHeight() {} setColumnWidth() {} setColumnWidths() {} hideSheet() {}
