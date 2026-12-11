@@ -28,7 +28,7 @@
   button, input, textarea, select { font: inherit; color: inherit; }
   .ic { width: 1.15em; height: 1.15em; flex: none; vertical-align: -.2em; }
   .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 16px 56px; display: grid; gap: 22px; }
-  @media (min-width: 920px) { .wrap { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: start; padding: 64px 28px; gap: 44px; } .intro { position: sticky; top: 48px; } }
+  @media (min-width: 920px) { .wrap { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: start; padding: 64px 28px; gap: 44px; }  }
   .brand { display: flex; align-items: center; justify-content: center; gap: 10px; font-weight: 700; color: var(--ink-2); }
   .brand img { border-radius: 24%; box-shadow: 0 8px 26px rgba(236, 61, 143, .4); }
   h1 { font-size: clamp(28px, 5.4vw, 46px); margin-top: 18px; letter-spacing: -.01em; }
@@ -37,10 +37,16 @@
   .perks { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
   .perks span { display: inline-flex; align-items: center; gap: 6px; padding: 6px 13px; border-radius: 99px; background: rgba(22, 13, 33, .7); border: 1px solid var(--line); font-size: 14px; color: var(--ink-2); backdrop-filter: blur(6px); }
   .perks .ic { color: var(--hl); }
-  .points { display: none; }
-  @media (min-width: 920px) { .points { display: grid; gap: 12px; margin-top: 26px; } }
-  .points div { display: flex; gap: 12px; align-items: center; padding: 14px; border-radius: 18px; background: rgba(22, 13, 33, .6); border: 1px solid var(--line); text-align: right; }
+  .points { display: grid; gap: 10px; margin: 22px auto 0; max-width: 520px; }
+  .points h2 { margin: 0 0 2px; font-size: 16px; font-weight: 700; color: var(--ink-2); }
+  .points div { position: relative; display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 18px; background: rgba(22, 13, 33, .6); border: 1px solid var(--line); text-align: right; animation: rise .5s var(--ease) both; }
+  .points div:nth-of-type(2) { animation-delay: .08s; } .points div:nth-of-type(3) { animation-delay: .16s; }
   .points i { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 13px; background: var(--accent-soft); color: var(--accent); }
+  .points .n { position: absolute; top: 8px; left: 12px; font-size: 12px; font-weight: 700; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+  .points p { margin: 0; line-height: 1.55; }
+  .points .go { display: none; }
+  @media (max-width: 919px) { .points .go { display: block; margin-top: 4px; font-size: 14px; color: var(--ink-3); } }
+  @media (min-width: 920px) { .points { margin-top: 26px; max-width: none; } .points div { padding: 14px; } }
   .points b { display: block; } .points span { color: var(--ink-3); font-size: 14px; }
   .card { padding: 22px 18px; border-radius: 28px; background: rgba(22, 13, 33, .86); border: 1px solid var(--line); box-shadow: 0 24px 70px rgba(0, 0, 0, .45); backdrop-filter: blur(14px); animation: rise .5s var(--ease) both; }
   @media (min-width: 600px) { .card { padding: 28px 26px; } }
@@ -121,8 +127,8 @@
   const I = (n) => window.ICON(n);
   const card = $('#card');
   $('#perks').innerHTML = [['timer', '20 دقيقة بس'], ['video', 'جوجل ميت'], ['target', 'متخصصين في معارض الأثاث']].map((p) => '<span>' + I(p[0]) + p[1] + '</span>').join('');
-  $('#points').innerHTML = [['search', 'نفهم وضع معرضك', 'كم عميل يدخل الحين، ومن وين يجون.'], ['trending-up', 'نوريك الطريقة', 'كيف نوصّل معرضك للي يدورون أثاث في مدينتك.'], ['handshake', 'تقرر بنفسك', 'بدون ضغط: إذا ما نناسبك نقولك بصراحة.']]
-    .map((p) => '<div><i>' + I(p[0]) + '</i><p style="margin:0"><b>' + p[1] + '</b><span>' + p[2] + '</span></p></div>').join('');
+  $('#points').innerHTML = '<h2>وش يصير في المكالمة؟</h2>' + [['search', 'نفهم وضع معرضك', 'كم عميل يدخل الحين، ومن وين يجون.'], ['trending-up', 'نوريك الطريقة', 'كيف نوصّل معرضك للي يدورون أثاث في مدينتك.'], ['handshake', 'تقرر بنفسك', 'بدون ضغط: إذا ما نناسبك نقولك بصراحة.']]
+    .map((p, k) => '<div><i>' + I(p[0]) + '</i><p><b>' + p[1] + '</b><span>' + p[2] + '</span></p><span class="n">0' + (k + 1) + '</span></div>').join('') + '<p class="go">اختر الوقت اللي يناسبك من تحت 👇</p>';
   const S = { days: [], day: 0, slot: null, channels: [] };
   const DOW = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
   const dayLabel = (d, i) => { const t = new Date(d.date + 'T12:00:00Z'); const today = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10); const tmr = new Date(Date.now() + 27 * 3600e3).toISOString().slice(0, 10);
