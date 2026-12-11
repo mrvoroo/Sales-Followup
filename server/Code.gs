@@ -369,7 +369,7 @@ const FU_DEFAULT_CFG_ = {
   bookingUrl: 'https://book.magmafyogp.com',
   dailyGoal: 15,
   hours: 24,                                   // the coach: a follow-up never waits more than 24 hours
-  schedule: { weekday: ['18:30', '21:30'], saturday: ['17:30', '21:30'], friday: ['14:00', '21:00'], grid: ['10:00', '22:00'], days: 2, leadHours: 2, step: 60 }, // first and last start time; one hour between meetings
+  schedule: { weekday: ['18:30', '22:30'], saturday: ['17:30', '22:30'], friday: ['14:00', '22:00'], grid: ['10:00', '23:00'], days: 2, leadHours: 2, step: 60 }, // first and last start time; one hour between meetings
   offer: null, packages: null                  // null = the ones in FollowupContent.gs
 };
 
