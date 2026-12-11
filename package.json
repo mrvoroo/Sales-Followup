@@ -1,0 +1,7 @@
+{
+  "name": "magmafy-sales",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "vitest run", "build:content": "node sales-kit/build.mjs" },
+  "devDependencies": { "vitest": "^2.1.9" }
+}

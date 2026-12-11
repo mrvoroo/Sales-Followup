@@ -233,7 +233,7 @@ select.search { padding: 13px 16px; }
 .toast { position: fixed; z-index: 90; left: 50%; bottom: 100px; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 8px; max-width: 90vw; padding: 11px 18px; border-radius: 14px; background: var(--ink); color: var(--bg); font-weight: 700; box-shadow: 0 10px 30px rgba(0, 0, 0, .4); animation: tin .3s var(--ease) both; }
 @media (min-width: 1024px) { .toast { bottom: 30px; left: calc(50% - 118px); } }
 @keyframes tin { from { opacity: 0; transform: translate(-50%, 12px); } }
-.login { max-width: 400px; margin: 12vh auto 0; padding: 28px 24px; border-radius: 26px; background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow); animation: rise .4s var(--ease) both; }
+.login { max-width: 400px; margin: 10vh auto 0; width: calc(100% - 28px); padding: 28px 24px; border-radius: 26px; background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow); animation: rise .4s var(--ease) both; }
 .login .field input { text-align: center; }
 .err { color: var(--bad); font-size: 14px; margin: 8px 0; }
 .muted { color: var(--ink-3); font-size: 13px; }

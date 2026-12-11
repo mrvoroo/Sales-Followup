@@ -2,8 +2,9 @@
 (function () {
   'use strict';
   const C = window.FU_CONTENT;
-  const API = (window.SALES_CONFIG && window.SALES_CONFIG.apiUrl) || '';
-  const DEMO = !API || /[?&]demo\b/.test(location.search);
+  let API = (window.SALES_CONFIG && window.SALES_CONFIG.apiUrl) || '';
+  try { API = API || JSON.parse(localStorage.getItem('fu-api') || '""'); } catch (_) { /* private mode */ }
+  const DEMO = /[?&]demo\b/.test(location.search);
   const I = (n, c) => window.ICON(n, c);
   const $ = (s, el) => (el || document).querySelector(s);
   const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
@@ -42,18 +43,18 @@
     const token = LS.get('fu-token', '');
     let res;
     try {
-      res = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'crm', fn, args, token }) });
+      res = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'api', fn, args, token }) });
     } catch (_) { throw new Error('مفيش اتصال بالإنترنت، جرّب تاني'); }
     const j = await res.json().catch(() => ({ ok: false, error: 'رد غير مفهوم من السيرفر' }));
     if (!j.ok) {
       if (j.code === 'SESSION_EXPIRED') { LS.set('fu-token', ''); renderLogin(); throw new Error('سجّل دخول تاني'); }
-      if (j.code === 'UNKNOWN_FUNCTION') throw Object.assign(new Error('السكريبت لسه ما اتحدثش: ضيف ملف Followup.gs واعمل نسخة جديدة من الـ Deploy (الخطوات في دليل التركيب).'), { code: 'OLD' });
+      if (j.code === 'UNKNOWN_FUNCTION') throw Object.assign(new Error('السيرفر محتاج تحديث: الزق آخر نسخة من server/Code.gs واعمل Deploy جديد.'), { code: 'OLD' });
       throw new Error(j.error || 'حصلت مشكلة');
     }
     return j.data;
   }
   async function publicCall(fn, args) {
-    const res = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'crm', fn, args }) });
+    const res = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'api', fn, args }) });
     const j = await res.json();
     if (!j.ok) throw new Error(j.error || 'حصلت مشكلة');
     return j.data;
@@ -81,7 +82,7 @@
     const log = [];
     for (let d = 0; d < 12; d++) for (let k = 0; k < (d * 7 + 3) % 13; k++) log.push({ date: new Date(t - d * 86400e3 - k * h).toISOString(), fuId: 'F-0003', business: 'مفروشات الأمل', kind: 'خطوة', title: 'متابعة', channel: 'واتساب', text: '', by: 'أحمد' });
     return { rows, templates, objections: C.objections.map((o) => Object.assign({}, o)), log, statuses: SEQ.concat(TALK, MEET, ['اشترك', 'ارجعله بعدين', 'غير مهتم', 'مفيش رد', 'رقم غلط']),
-      call: C.call, packages: C.packages, offer: C.offer, config: { sender: 'أحمد', bookingUrl: 'https://book.magmafyogp.com', dailyGoal: 15, hours: 24 }, now: new Date().toISOString() };
+      call: C.call, packages: C.packages, offer: C.offer, config: { sender: 'أحمد', bookingUrl: 'https://book.magmafyogp.com', dailyGoal: 15, hours: 24 }, me: 'أحمد', now: new Date().toISOString() };
   }
   function demo(fn, a) {
     const b = S.board || demoBoard();
@@ -116,6 +117,7 @@
       if (fn === 'crmFuAdd') { const n = { id: 'F-' + String(b.rows.length + 1).padStart(4, '0'), status: 'جديد', touches: 0, arrived: nowIso, created: nowIso, nextAt: nowIso, how: 'اتضاف يدوي', source: 'إضافة يدوية' }; Object.assign(n, a[0]); b.rows.push(n); }
       if (fn === 'crmFuSaveCall') { r.call = JSON.stringify(a[1]); ['clientsNow', 'ticket', 'target', 'objection', 'recording', 'deposit'].forEach((k) => { if (a[1][k]) r[k] = a[1][k]; }); }
       if (fn === 'crmFuSaveTemplate') { const list = a[0] === 'objection' ? b.objections : b.templates; const t = list.find((x) => x.id === a[1].id); if (t) Object.assign(t, a[1]); else list.push(a[1]); }
+      if (fn === 'crmFuImport') { res({ ok: true, added: 0 }); return; }
       if (fn === 'crmFuConfig') { Object.assign(b.config, a[0]); if (a[0].offer) b.offer = a[0].offer; }
       deco(); save(); res({ ok: true, row: r ? JSON.parse(JSON.stringify(r)) : null });
     }, 120));
@@ -143,7 +145,7 @@
   }
   function fill(text, r) {
     const cfg = (S.board && S.board.config) || {};
-    const v = { 'الاسم': (r && r.name) || '', 'المعرض': (r && r.business) || 'المعرض', 'المدينة': (r && r.city) || 'مدينتكم', 'ملاحظة': (r && r.personal) || '', 'المرسل': cfg.sender || 'أحمد', 'رابط_الحجز': cfg.bookingUrl || '' };
+    const v = { 'الاسم': (r && r.name) || '', 'المعرض': (r && r.business) || 'المعرض', 'المدينة': (r && r.city) || 'مدينتكم', 'ملاحظة': (r && r.personal) || '', 'المرسل': (S.board && S.board.me) || cfg.sender || 'أحمد', 'رابط_الحجز': cfg.bookingUrl || '' };
     let s = String(text || '').replace(/\{\{([^}]+)\}\}/g, (_, k) => v[k.trim()] != null ? v[k.trim()] : '');
     return s.split('\n').map((l) => l.replace(/[ \t]+/g, ' ').replace(/ ([،,!؟?.:])/g, '$1').trim()).filter((l, i, arr) => l || (i > 0 && arr[i - 1])).join('\n').trim();
   }
@@ -177,7 +179,7 @@
     }
   }
   function start() {
-    if (!DEMO && !LS.get('fu-token', '')) { renderLogin(); return; }
+    if (!DEMO && (!API || !LS.get('fu-token', ''))) { renderLogin(); return; }
     load();
     setInterval(() => { if (document.visibilityState === 'visible' && !$('#sheet').innerHTML) load(true); }, 120000);
   }
@@ -190,26 +192,24 @@
   }
 
   function renderLogin() {
-    $('#app').innerHTML = '<div class="login"><img class="logo-img" src="logo.webp" alt="ماجنيفاي" width="72" height="72"><h2 style="margin-top:12px">مركز المبيعات</h2><p class="muted">ادخل بنفس إيميل الـ CRM، وهيوصلك كود.</p>' +
-      '<label class="field"><span>الإيميل</span><input id="em" type="email" inputmode="email" autocomplete="email" dir="ltr"></label>' +
-      '<div id="codeBox" hidden><label class="field"><span>الكود اللي وصلك</span><input id="cd" inputmode="numeric" autocomplete="one-time-code" dir="ltr"></label></div>' +
-      '<p class="err" id="lerr"></p><button class="btn primary big" id="go">ابعت الكود</button><p class="muted" style="margin-top:14px"><a href="?demo">جرّب النسخة التجريبية</a></p></div>';
-    let step = 1;
-    $('#go').onclick = async () => {
-      const em = $('#em').value.trim();
+    const needUrl = !API;
+    $('#app').innerHTML = '<div class="login"><img class="logo-img" src="logo.webp" alt="ماجنيفاي" width="72" height="72"><h2 style="margin-top:12px">مركز المبيعات</h2><p class="muted">ادخل باسم المستخدم والرقم السري</p>' +
+      (needUrl ? '<label class="field"><span>رابط السيرفر (آخره /exec)</span><input id="url" dir="ltr" inputmode="url" placeholder="https://script.google.com/macros/s/…/exec"></label>' : '') +
+      '<label class="field"><span>اسم المستخدم</span><input id="un" dir="ltr" autocomplete="username" autocapitalize="none" spellcheck="false"></label>' +
+      '<label class="field"><span>الرقم السري</span><input id="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="current-password" dir="ltr" style="letter-spacing:.4em"></label>' +
+      '<p class="err" id="lerr"></p><button class="btn primary big" id="go">' + I('log-out') + 'دخول</button><p class="muted" style="margin-top:14px"><a href="?demo">جرّب النسخة التجريبية</a></p></div>';
+    const go = async () => {
       $('#lerr').textContent = '';
+      if (needUrl) { const u = $('#url').value.trim(); if (!/^https:\/\/script\.google(usercontent)?\.com\/.+\/exec/.test(u)) { $('#lerr').textContent = 'حط رابط السيرفر الصح (آخره /exec)'; return; } API = u; LS.set('fu-api', u); }
       try {
-        if (step === 1) {
-          await act($('#go'), () => publicCall('crmRequestCode', [em]));
-          step = 2; $('#codeBox').hidden = false; $('#go').textContent = 'دخول'; $('#cd').focus();
-        } else {
-          const d = await act($('#go'), () => publicCall('crmVerifyCode', [em, $('#cd').value]));
-          LS.set('fu-token', d.token);
-          $('#app').innerHTML = '<div class="boot"><div class="logo-mark"></div><p>جاري تجميع الليدز…</p></div>';
-          load();
-        }
-      } catch (e) { $('#lerr').textContent = e.message; }
+        const d = await act($('#go'), () => publicCall('login', [$('#un').value.trim(), $('#pin').value.trim()]));
+        LS.set('fu-token', d.token);
+        $('#app').innerHTML = '<div class="boot"><img class="logo-img" src="logo.webp" alt="" width="72" height="72"><p>أهلًا ' + esc(d.name) + '، بنجهّز الليدز…</p></div>';
+        load();
+      } catch (e) { $('#lerr').textContent = e.message; if (needUrl) { API = ''; LS.set('fu-api', ''); } }
     };
+    $('#go').onclick = go;
+    $('#pin').onkeydown = (e) => { if (e.key === 'Enter') go(); };
   }
 
   /* ---------------- shell ---------------- */
@@ -254,7 +254,7 @@
     const talking = rows.filter((r) => TALK.includes(r.status)).length;
     const hour = Number(new Date(t0 + 3 * 3600e3).toISOString().slice(11, 13));
     const hi = hour < 12 ? 'صباح الخير' : 'مساء الخير';
-    el.innerHTML = head(hi + ' يا ' + esc(S.board.config.sender || 'أحمد'), fmtD(t0) + ' · ابدأ بالردود، بعدها المتابعات، بعدها الجداد') +
+    el.innerHTML = head(hi + ' يا ' + esc(S.board.me || S.board.config.sender || 'أحمد'), fmtD(t0) + ' · ابدأ بالردود، بعدها المتابعات، بعدها الجداد') +
       '<div class="kpis"><div class="kpi hot"><span class="kic">' + I('flame') + '</span><b>' + due.length + '</b><span>محتاجين رسالة دلوقتي</span></div>' +
       '<div class="kpi"><span class="kic">' + I('send') + '</span><b>' + sentToday + ' / ' + goal + '</b><span>رسايل النهارده</span><div class="bar"><i style="width:' + Math.min(100, Math.round(sentToday / goal * 100)) + '%"></i></div></div>' +
       '<div class="kpi warn"><span class="kic">' + I('message-circle') + '</span><b>' + talking + '</b><span>في محادثة</span></div><div class="kpi good"><span class="kic">' + I('calendar-clock') + '</span><b>' + meetings.length + '</b><span>مكالمات محجوزة</span></div></div>' +
@@ -560,6 +560,7 @@
       '<label class="field"><span>العرض الحالي (كل سطر لوحده)</span><textarea id="sO">' + esc(S.board.offer.lines.join('\n')) + '</textarea></label>' +
       '<button class="btn primary big" id="sS">' + I('check') + 'حفظ الإعدادات</button></div>' +
       '<div class="box"><h3>المظهر</h3><div class="row"><button class="btn" id="theme">' + (S.theme === 'dark' ? '' + I('sun') + 'فاتح' : '' + I('moon') + 'غامق') + '</button></div></div>' +
+      '<div class="box"><h3>' + I('download') + 'الليدز من الـ CRM</h3><p class="muted">بيقرا شيت الـ CRM ويضيف الليدز الجديدة بس، من غير ما يغيّر فيه حاجة.</p><div class="row"><button class="btn primary" id="imp">' + I('refresh-cw') + 'استيراد الليدز الجديدة</button></div></div>' +
       '<div class="box"><div class="row"><button class="btn" id="xls3">' + I('download') + 'تنزيل إكسيل</button>' + (DEMO ? '<button class="btn ghost" id="resetDemo">' + I('rotate-ccw') + 'رجّع البيانات التجريبية</button>' : '<button class="btn ghost" id="logout">تسجيل خروج</button>') + '</div></div>';
     $('#sS').onclick = async (e) => {
       const d = { sender: $('#sN').value, bookingUrl: $('#sB').value, dailyGoal: Number($('#sG').value) || 15, hours: Number($('#sH').value) || 24, offer: { title: S.board.offer.title, lines: $('#sO').value.split('\n').map((l) => l.trim()).filter(Boolean) } };
@@ -568,7 +569,8 @@
     };
     $('#theme').onclick = () => { S.theme = S.theme === 'dark' ? 'light' : 'dark'; LS.set('fu-theme', S.theme); document.documentElement.dataset.theme = S.theme; viewSet(el); };
     $('#xls3').onclick = () => exportXlsx($('#xls3'));
-    const lo = $('#logout'); if (lo) lo.onclick = () => { LS.set('fu-token', ''); renderLogin(); };
+    const lo = $('#logout'); if (lo) lo.onclick = () => { api('logout').catch(() => {}); LS.set('fu-token', ''); renderLogin(); };
+    const im = $('#imp'); if (im) im.onclick = async () => { const r = await act(im, () => api('crmFuImport')); toast(I('check') + ' اتضاف ' + (r.added || 0) + ' ليد من الـ CRM'); load(true); };
     const rd = $('#resetDemo'); if (rd) rd.onclick = () => { localStorage.removeItem('fu-demo'); S.board = null; load(); };
   }
 
@@ -598,5 +600,6 @@
     });
   }
 
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
   start();
 })();
