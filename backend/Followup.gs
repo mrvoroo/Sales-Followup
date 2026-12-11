@@ -44,10 +44,11 @@ const FU_LOG_COLS_ = [
   ['kind', 'النوع', 90], ['title', 'الرسالة', 200], ['channel', 'القناة', 80], ['text', 'النص', 420], ['by', 'بواسطة', 110]
 ];
 
-const FU_STATUSES_ = ['جديد', 'اتبعت الفيديو', 'شاف الفيديو', 'رد', 'طلب توضيح', 'على تواصل', 'سكرتير', 'سأل عن السعر',
+const FU_STATUSES_ = ['جديد', 'اتواصلنا قبل كده', 'اتبعت الفيديو', 'شاف الفيديو', 'رد', 'طلب توضيح', 'على تواصل', 'سكرتير', 'سأل عن السعر',
   'حجز ميتنج', 'الميتنج اتعمل', 'دفع عربون', 'اشترك', 'ارجعله بعدين', 'غير مهتم', 'مفيش رد', 'رقم غلط'];
 /** The video + follow-up sequence runs only while the lead is silent. */
-const FU_SEQUENCE_ = ['جديد', 'اتبعت الفيديو', 'شاف الفيديو'];
+/** «اتواصلنا قبل كده» = got the old outreach messages and never replied: the new flow starts again from the video. */
+const FU_SEQUENCE_ = ['جديد', 'اتواصلنا قبل كده', 'اتبعت الفيديو', 'شاف الفيديو'];
 /** A conversation is going on: a nudge every 24h, with the matching reply suggested. */
 const FU_TALKING_ = ['رد', 'طلب توضيح', 'على تواصل', 'سكرتير', 'سأل عن السعر'];
 const FU_CLOSED_ = ['اشترك', 'غير مهتم', 'مفيش رد', 'رقم غلط'];
@@ -188,15 +189,15 @@ function fuHow_(source, utmSource, utmCampaign) {
 function fuFromCrmStage_(stage, type) {
   if (type === 'حالي') return 'اشترك';
   return ({
-    'جديد': 'جديد', 'تم التواصل': 'اتبعت الفيديو', 'متفاعل': 'على تواصل', 'اجتماع محجوز': 'حجز ميتنج', 'تم الاجتماع': 'الميتنج اتعمل',
+    'جديد': 'جديد', 'تم التواصل': 'اتواصلنا قبل كده', 'متفاعل': 'على تواصل', 'اجتماع محجوز': 'حجز ميتنج', 'تم الاجتماع': 'الميتنج اتعمل',
     'عرض مرسل': 'سأل عن السعر', 'تفاوض': 'سأل عن السعر', 'عقد وتحصيل': 'دفع عربون', 'فترة تجريبية': 'اشترك', 'عميل نشط': 'اشترك',
     'مؤجل': 'ارجعله بعدين', 'خسرناه': 'غير مهتم', 'غير مؤهل': 'غير مهتم', 'ملغي': 'غير مهتم'
   })[stage] || 'جديد';
 }
 function fuFromOutStatus_(status) {
   return ({
-    'مرشح': 'جديد', 'ناقص ملاحظة': 'جديد', 'مسودة': 'جديد', 'جاهزة': 'جديد', 'أُرسلت': 'اتبعت الفيديو', 'متابعة سريعة': 'اتبعت الفيديو',
-    'متابعة 1': 'اتبعت الفيديو', 'متابعة 2': 'اتبعت الفيديو', 'رد': 'رد', 'مكالمة': 'حجز ميتنج', 'عقد': 'اشترك',
+    'مرشح': 'جديد', 'ناقص ملاحظة': 'جديد', 'مسودة': 'جديد', 'جاهزة': 'جديد', 'أُرسلت': 'اتواصلنا قبل كده', 'متابعة سريعة': 'اتواصلنا قبل كده',
+    'متابعة 1': 'اتواصلنا قبل كده', 'متابعة 2': 'اتواصلنا قبل كده', 'رد': 'رد', 'مكالمة': 'حجز ميتنج', 'عقد': 'اشترك',
     'لا': 'غير مهتم', 'بلا رد': 'مفيش رد', 'لاحقًا': 'ارجعله بعدين', 'رقم خطأ': 'رقم غلط'
   })[status] || 'جديد';
 }
@@ -233,15 +234,17 @@ function fuSync_() {
     });
   } catch (_) { /* no bookings tab yet */ }
 
-  // 1. «العملاء»
+  // 1. «العملاء» (+ two columns the live sheet has beyond the repo schema: «السطر الشخصي» and «ممنوع التواصل»)
   let leads = [];
   try { leads = table_('LEADS').rows; } catch (_) { leads = []; }
+  const extra = fuLeadExtras_();
   leads.forEach((l) => {
     if (!l.id || yesv_(l.isTest)) return;
     const ch = fuChannels_(l.link, l.notes);
     const d = fuDigits_(l.phone), ig = (ch.instagram || fuInsta_(l.link)).toLowerCase();
     const found = byLead[l.id] || (d.length >= 8 && byPhone[d]) || (ig && byInsta[ig]);
-    const status = fuFromCrmStage_(l.stage, l.type);
+    const ex = extra[l.id] || {};
+    const status = ex.dnc ? 'غير مهتم' : fuFromCrmStage_(l.stage, l.type);
     if (!found) {
       const meet = meetings[l.id];
       const o = {
@@ -249,7 +252,8 @@ function fuSync_() {
         business: l.business || l.name || '', name: l.name || '', phone: l.phone || '', instagram: ch.instagram || fuInsta_(l.link), city: l.city || '',
         snapchat: ch.snapchat, tiktok: ch.tiktok, website: ch.website,
         status: status, touches: Number(l.attempts) || 0, lastMsgAt: toDate_(l.lastContact) || '', notes: l.notes || '',
-        reason: meet && meet.notes ? String(meet.notes).slice(0, 500) : '',
+        reason: meet && meet.notes ? String(meet.notes).slice(0, 500) : '', personal: ex.personal || '',
+        objection: ex.dnc ? 'ممنوع التواصل' : '',
         nextAt: status === 'جديد' ? now : status === 'حجز ميتنج' && meet ? meet.at : FU_CLOSED_.indexOf(status) >= 0 ? '' : new Date(now.getTime() + 3600e3),
         updated: now
       };
@@ -261,6 +265,8 @@ function fuSync_() {
       if (!found.leadId) patch.leadId = l.id;
       ['instagram', 'snapchat', 'tiktok', 'website'].forEach((k) => { if (!found[k] && ch[k]) patch[k] = ch[k]; });
       if (!found.phone && l.phone) patch.phone = l.phone;
+      if (!found.personal && ex.personal) patch.personal = ex.personal;
+      if (ex.dnc && found.status !== 'غير مهتم') { patch.status = 'غير مهتم'; patch.nextAt = ''; patch.objection = 'ممنوع التواصل'; }
       const cur = FU_LADDER_.indexOf(found.status), next = FU_LADDER_.indexOf(status);
       if (next >= 0 && next > cur && FU_CLOSED_.indexOf(found.status) < 0) {
         patch.status = status;
@@ -305,6 +311,22 @@ function fuSync_() {
   }
   fu.appendMany(adds);
   return adds.length;
+}
+
+/** Columns some sheets have on «العملاء» that the CRM schema does not list. Read by header text; missing = ignored. */
+function fuLeadExtras_() {
+  const out = {};
+  try {
+    const sh = ss_().getSheetByName(SHEET.LEADS);
+    if (!sh || sh.getLastRow() < 2) return out;
+    const h = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0];
+    const iId = h.indexOf('ID'), iP = h.indexOf('السطر الشخصي'), iD = h.indexOf('ممنوع التواصل');
+    if (iId < 0 || (iP < 0 && iD < 0)) return out;
+    sh.getRange(2, 1, sh.getLastRow() - 1, sh.getLastColumn()).getValues().forEach((r) => {
+      if (r[iId]) out[r[iId]] = { personal: iP >= 0 ? String(r[iP] || '') : '', dnc: iD >= 0 && yesv_(r[iD]) };
+    });
+  } catch (err) { logError_('fu:extras', err, {}); }
+  return out;
 }
 
 /* ---------- reading the board ---------- */
@@ -443,7 +465,7 @@ function crmFuSent(id, data) {
     if (tpl && tpl.kind === 'خطوة') {
       p.step = tpl.id;
       if (tpl.touch === 'فيديو' && !r.videoSent) p.videoSent = now;
-      if (r.status === 'جديد') p.status = 'اتبعت الفيديو';
+      if (r.status === 'جديد' || r.status === 'اتواصلنا قبل كده') p.status = 'اتبعت الفيديو';
       const next = fuNextStep_(templates, tpl.id);
       p.nextAt = next ? new Date(now.getTime() + (next.afterHours || cfg.hours) * 3600e3) : '';
     } else if (FU_TALKING_.indexOf(r.status) >= 0 || r.status === 'الميتنج اتعمل') {

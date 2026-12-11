@@ -9,74 +9,105 @@
 <meta name="description" content="مكالمة 20 دقيقة نفهم فيها وضع معرضك، ونقولك بصراحة إذا نقدر نجيب لك عملاء أكثر من تيك توك وسناب.">
 <meta property="og:title" content="احجز مكالمة مع ماجنيفاي">
 <meta property="og:description" content="20 دقيقة نفهم فيها معرضك ونقولك بصراحة إذا نقدر نجيب لك عملاء أكثر.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 6 58 56H6Z' fill='%23f0559a'/%3E%3Cpath d='M32 24 44 48H20Z' fill='%23feda75'/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/tajawal@5.1.0/arabic-400.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/tajawal@5.1.0/arabic-700.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/el-messiri@5.1.0/arabic-700.css">
 <style>
-  :root { --bg: #0e0716; --card: #1a0f27; --card-2: #241634; --sunken: #140b1f; --line: rgba(255, 210, 236, .13); --line-2: rgba(255, 196, 226, .3);
-    --ink: #fff4fa; --ink-2: #c7b6d6; --ink-3: #8f7ea3; --accent: #f0559a; --accent-soft: rgba(240, 85, 154, .16); --hl: #feda75; --good: #47c792; --bad: #f2706b; color-scheme: dark; }
-  * { box-sizing: border-box; }
+  :root { --bg: #0b0612; --card: #160d21; --card-2: #22152f; --sunken: #100918; --line: rgba(255, 210, 236, .11); --line-2: rgba(255, 196, 226, .26);
+    --ink: #fff4fa; --ink-2: #cdbddb; --ink-3: #8f7ea3; --accent: #ec3d8f; --accent-soft: rgba(236, 61, 143, .15); --hl: #ffc15e; --good: #47c792; --bad: #f2706b;
+    --brand: linear-gradient(135deg, #ff8a2b 0%, #f0432f 45%, #d42a9e 100%); --ease: cubic-bezier(.2, .8, .2, 1); color-scheme: dark; }
+  * { box-sizing: border-box; min-width: 0; }
   html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: Tajawal, system-ui, sans-serif; line-height: 1.7; }
-  body { text-align: center; background: radial-gradient(900px 500px at 50% -120px, rgba(240, 85, 154, .28), transparent 70%), var(--bg); min-height: 100vh; }
-  h1, h2 { font-family: 'El Messiri', Tajawal, sans-serif; margin: 0; line-height: 1.35; }
+  body { text-align: center; min-height: 100vh; overflow-x: clip; position: relative; }
+  .glow { position: fixed; inset: -20% -10% auto; height: 80vh; z-index: -1; pointer-events: none; filter: blur(70px); opacity: .55;
+    background: radial-gradient(40% 50% at 70% 30%, rgba(255, 122, 47, .55), transparent 70%), radial-gradient(45% 55% at 30% 40%, rgba(212, 42, 158, .55), transparent 70%); animation: drift 14s ease-in-out infinite alternate; }
+  @keyframes drift { to { transform: translate3d(-4%, 3%, 0) scale(1.08); } }
+  h1, h2 { font-family: 'El Messiri', Tajawal, sans-serif; margin: 0; line-height: 1.3; }
   button, input, textarea, select { font: inherit; color: inherit; }
-  .wrap { max-width: 640px; margin: 0 auto; padding: 28px 16px 60px; }
-  .brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; color: var(--ink-2); }
-  .brand i { width: 22px; height: 22px; background: linear-gradient(160deg, var(--accent), var(--hl)); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
-  h1 { font-size: clamp(26px, 6vw, 36px); margin-top: 14px; }
-  .lead { color: var(--ink-2); margin: 8px auto 18px; max-width: 520px; }
-  .perks { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 22px; }
-  .perks span { padding: 5px 12px; border-radius: 99px; background: var(--card); border: 1px solid var(--line); font-size: 14px; color: var(--ink-2); }
-  .card { padding: 20px 16px; border-radius: 26px; background: var(--card); border: 1px solid var(--line); box-shadow: 0 20px 60px rgba(0, 0, 0, .35); }
-  .steps { display: flex; justify-content: center; gap: 6px; margin-bottom: 14px; font-size: 13px; color: var(--ink-3); }
-  .steps b { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--card-2); margin-left: 4px; }
-  .steps .on { color: var(--ink); } .steps .on b { background: var(--accent); color: #fff; }
-  .days { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 6px 0 16px; }
-  .day { padding: 12px 8px; border-radius: 18px; border: 1px solid var(--line-2); background: var(--sunken); cursor: pointer; }
-  .day b { display: block; font-size: 18px; } .day span { color: var(--ink-3); font-size: 13px; }
+  .ic { width: 1.15em; height: 1.15em; flex: none; vertical-align: -.2em; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 16px 56px; display: grid; gap: 22px; }
+  @media (min-width: 920px) { .wrap { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: start; padding: 64px 28px; gap: 44px; } .intro { position: sticky; top: 48px; } }
+  .brand { display: flex; align-items: center; justify-content: center; gap: 10px; font-weight: 700; color: var(--ink-2); }
+  .brand img { border-radius: 24%; box-shadow: 0 8px 26px rgba(236, 61, 143, .4); }
+  h1 { font-size: clamp(28px, 5.4vw, 46px); margin-top: 18px; letter-spacing: -.01em; }
+  h1 em { font-style: normal; background: var(--brand); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lead { color: var(--ink-2); margin: 10px 0 18px; font-size: 17px; }
+  .perks { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .perks span { display: inline-flex; align-items: center; gap: 6px; padding: 6px 13px; border-radius: 99px; background: rgba(22, 13, 33, .7); border: 1px solid var(--line); font-size: 14px; color: var(--ink-2); backdrop-filter: blur(6px); }
+  .perks .ic { color: var(--hl); }
+  .points { display: none; }
+  @media (min-width: 920px) { .points { display: grid; gap: 12px; margin-top: 26px; } }
+  .points div { display: flex; gap: 12px; align-items: center; padding: 14px; border-radius: 18px; background: rgba(22, 13, 33, .6); border: 1px solid var(--line); text-align: right; }
+  .points i { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 13px; background: var(--accent-soft); color: var(--accent); }
+  .points b { display: block; } .points span { color: var(--ink-3); font-size: 14px; }
+  .card { padding: 22px 18px; border-radius: 28px; background: rgba(22, 13, 33, .86); border: 1px solid var(--line); box-shadow: 0 24px 70px rgba(0, 0, 0, .45); backdrop-filter: blur(14px); animation: rise .5s var(--ease) both; }
+  @media (min-width: 600px) { .card { padding: 28px 26px; } }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+  .steps { display: flex; justify-content: center; gap: 14px; margin-bottom: 16px; font-size: 13px; color: var(--ink-3); }
+  .steps span { display: inline-flex; align-items: center; gap: 6px; }
+  .steps b { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--card-2); transition: background .3s; }
+  .steps .on { color: var(--ink); } .steps .on b { background: var(--brand); color: #fff; } .steps .ok b { background: var(--good); color: #04261a; }
+  .card h2 { font-size: 23px; }
+  .days { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 10px 0 16px; }
+  .day { padding: 13px 8px; border-radius: 18px; border: 1px solid var(--line-2); background: var(--sunken); cursor: pointer; transition: border-color .2s, background .2s, transform .15s; }
+  .day:hover { border-color: var(--accent); } .day:active { transform: scale(.98); }
+  .day b { display: block; font-size: 19px; } .day span { color: var(--ink-3); font-size: 13px; }
   .day.on { border-color: var(--accent); background: var(--accent-soft); }
-  .slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  @media (min-width: 520px) { .slots { grid-template-columns: repeat(4, 1fr); } }
-  .slot { padding: 10px 4px; border-radius: 14px; border: 1px solid var(--line-2); background: var(--sunken); font-weight: 700; cursor: pointer; font-variant-numeric: tabular-nums; }
+  .slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  @media (min-width: 480px) { .slots { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .slot { padding: 10px 4px; border-radius: 14px; border: 1px solid var(--line-2); background: var(--sunken); font-weight: 700; cursor: pointer; font-variant-numeric: tabular-nums; transition: border-color .2s, transform .15s, background .2s; animation: rise .35s var(--ease) both; }
   .slot small { display: block; font-weight: 400; font-size: 11px; color: var(--ink-3); }
-  .slot:hover:not([disabled]) { border-color: var(--accent); }
-  .slot.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .slot:hover:not([disabled]) { border-color: var(--accent); transform: translateY(-2px); }
+  .slot.on { background: var(--brand); border-color: transparent; color: #fff; box-shadow: 0 8px 22px rgba(236, 61, 143, .35); }
   .slot.on small { color: #ffe3f0; }
-  .slot[disabled] { opacity: .38; cursor: not-allowed; text-decoration: line-through; background: transparent; }
+  .slot[disabled] { opacity: .32; cursor: not-allowed; background: transparent; animation: none; }
+  .slot[disabled] span { text-decoration: line-through; }
   .field { display: block; margin: 12px 0; }
-  .field > span { display: block; font-weight: 700; font-size: 14px; color: var(--ink-2); margin-bottom: 5px; }
-  .field input, .field textarea, .field select { width: 100%; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line-2); background: var(--sunken); outline: none; text-align: center; }
-  .field input:focus, .field textarea:focus, .field select:focus { border-color: var(--accent); }
-  .field textarea { min-height: 96px; resize: vertical; }
-  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
-  @media (max-width: 460px) { .grid2 { grid-template-columns: 1fr; } }
+  .field > span { display: block; font-weight: 700; font-size: 14px; color: var(--ink-2); margin-bottom: 6px; }
+  .field input, .field textarea, .field select { width: 100%; padding: 13px 14px; border-radius: 14px; border: 1px solid var(--line-2); background: var(--sunken); outline: none; text-align: center; font-size: 16px; transition: border-color .2s, box-shadow .2s; }
+  .field input:focus, .field textarea:focus, .field select:focus { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+  .field textarea { min-height: 100px; resize: vertical; }
+  .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 10px; }
+  @media (max-width: 480px) { .grid2 { grid-template-columns: minmax(0, 1fr); } }
   .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
-  .chip { padding: 7px 13px; border-radius: 99px; border: 1px solid var(--line-2); background: var(--sunken); cursor: pointer; font-size: 14px; }
+  .chip { padding: 7px 13px; border-radius: 99px; border: 1px solid var(--line-2); background: var(--sunken); cursor: pointer; font-size: 14px; transition: all .2s; }
   .chip.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 700; }
-  .btn { width: 100%; min-height: 54px; margin-top: 14px; border: 0; border-radius: 16px; background: linear-gradient(90deg, var(--accent), #ff7ab5); color: #fff; font-size: 18px; font-weight: 700; cursor: pointer; }
-  .btn[disabled] { opacity: .5; }
-  .btn.ghost { background: none; border: 1px solid var(--line-2); color: var(--ink-2); font-size: 15px; min-height: 44px; }
-  .picked { margin: 12px 0 2px; padding: 10px; border-radius: 14px; background: var(--accent-soft); color: var(--ink); font-weight: 700; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 56px; margin-top: 16px; border: 0; border-radius: 16px; background: var(--brand); color: #fff; font-size: 18px; font-weight: 700; cursor: pointer; text-decoration: none; box-shadow: 0 12px 30px rgba(236, 61, 143, .35); transition: transform .15s var(--ease), filter .2s; }
+  .btn:hover { filter: brightness(1.07); } .btn:active { transform: scale(.98); }
+  .btn[disabled] { opacity: .45; box-shadow: none; pointer-events: none; }
+  .btn.ghost { background: none; border: 1px solid var(--line-2); color: var(--ink-2); font-size: 15px; min-height: 44px; box-shadow: none; }
+  .picked { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 12px 0 2px; padding: 11px; border-radius: 14px; background: var(--accent-soft); font-weight: 700; }
+  .picked .ic { color: var(--accent); }
   .err { color: var(--bad); font-weight: 700; margin: 10px 0 0; }
   .muted { color: var(--ink-3); font-size: 13px; }
-  .ok-ico { width: 74px; height: 74px; margin: 6px auto 12px; border-radius: 50%; display: grid; place-items: center; background: rgba(71, 199, 146, .16); color: var(--good); font-size: 38px; }
+  .ok-ico { width: 84px; height: 84px; margin: 6px auto 14px; border-radius: 50%; display: grid; place-items: center; background: rgba(71, 199, 146, .14); color: var(--good); }
+  .ok-ico svg { width: 46px; height: 46px; } .ok-ico path { stroke-dasharray: 30; stroke-dashoffset: 30; animation: draw .6s .15s var(--ease) forwards; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
   .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
-  .loading { padding: 30px 0; color: var(--ink-3); }
+  .loading { padding: 34px 0; color: var(--ink-3); }
   .spin { display: inline-block; width: 18px; height: 18px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: r .7s linear infinite; vertical-align: middle; }
   @keyframes r { to { transform: rotate(360deg); } }
-  footer { margin-top: 26px; color: var(--ink-3); font-size: 13px; }
+  footer { grid-column: 1 / -1; color: var(--ink-3); font-size: 13px; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .ok-ico path { stroke-dashoffset: 0; } }
 </style>
 </head>
 <body>
+<div class="glow" aria-hidden="true"></div>
 <main class="wrap">
-  <div class="brand"><i></i>ماجنيفاي · شريك نمو معارض الأثاث</div>
-  <h1>احجز مكالمة 20 دقيقة</h1>
-  <p class="lead">نفهم فيها وضع معرضك، ونقولك بصراحة إذا نقدر نجيب لك عملاء أكثر من تيك توك وسناب، ولا.</p>
-  <div class="perks"><span>⏱️ 20 دقيقة بس</span><span>🎥 جوجل ميت</span><span>🎯 متخصصين في معارض الأثاث</span></div>
+  <section class="intro">
+    <div class="brand"><img src="logo.webp" alt="" width="40" height="40">ماجنيفاي · شريك نمو معارض الأثاث</div>
+    <h1>احجز مكالمة <em>20 دقيقة</em></h1>
+    <p class="lead">نفهم فيها وضع معرضك، ونقولك بصراحة إذا نقدر نجيب لك عملاء أكثر من تيك توك وسناب، ولا.</p>
+    <div class="perks" id="perks"></div>
+    <div class="points" id="points"></div>
+  </section>
   <section class="card" id="card"><div class="loading"><span class="spin"></span> نجيب المواعيد المتاحة…</div></section>
   <footer>ماجنيفاي · magmafyogp.com</footer>
 </main>
+<script src="icons.js"></script>
 <script src="config.js"></script>
 <script>
 (function () {
@@ -87,7 +118,11 @@
   const $ = (s, el) => (el || document).querySelector(s);
   const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
   const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const I = (n) => window.ICON(n);
   const card = $('#card');
+  $('#perks').innerHTML = [['timer', '20 دقيقة بس'], ['video', 'جوجل ميت'], ['target', 'متخصصين في معارض الأثاث']].map((p) => '<span>' + I(p[0]) + p[1] + '</span>').join('');
+  $('#points').innerHTML = [['search', 'نفهم وضع معرضك', 'كم عميل يدخل الحين، ومن وين يجون.'], ['trending-up', 'نوريك الطريقة', 'كيف نوصّل معرضك للي يدورون أثاث في مدينتك.'], ['handshake', 'تقرر بنفسك', 'بدون ضغط: إذا ما نناسبك نقولك بصراحة.']]
+    .map((p) => '<div><i>' + I(p[0]) + '</i><p style="margin:0"><b>' + p[1] + '</b><span>' + p[2] + '</span></p></div>').join('');
   const S = { days: [], day: 0, slot: null, channels: [] };
   const DOW = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
   const dayLabel = (d, i) => { const t = new Date(d.date + 'T12:00:00Z'); const today = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10); const tmr = new Date(Date.now() + 27 * 3600e3).toISOString().slice(0, 10);
@@ -125,15 +160,15 @@
     }
   }
 
-  function stepsBar(n) { return '<div class="steps"><span class="' + (n === 1 ? 'on' : '') + '"><b>1</b>الموعد</span><span class="' + (n === 2 ? 'on' : '') + '"><b>2</b>بياناتك</span><span class="' + (n === 3 ? 'on' : '') + '"><b>3</b>تم</span></div>'; }
+  function stepsBar(n) { const st = (k) => (n === k ? 'on' : n > k ? 'ok' : ''); return '<div class="steps"><span class="' + st(1) + '"><b>' + (n > 1 ? I('check') : '1') + '</b>الموعد</span><span class="' + st(2) + '"><b>' + (n > 2 ? I('check') : '2') + '</b>بياناتك</span><span class="' + st(3) + '"><b>3</b>تم</span></div>'; }
 
   function renderPick() {
     if (!S.days.length) { card.innerHTML = stepsBar(1) + '<h2>المواعيد القريبة كلها محجوزة 🙏</h2><p class="muted">ارجع لنا بكرة، أو كلمنا على الواتساب ونرتب وقت يناسبك.</p>'; return; }
     const d = S.days[S.day];
     card.innerHTML = stepsBar(1) + '<h2>اختر اليوم والوقت</h2><p class="muted">بتوقيت السعودية</p>' +
       '<div class="days">' + S.days.map((x, i) => { const l = dayLabel(x, i); return '<button class="day ' + (i === S.day ? 'on' : '') + '" data-d="' + i + '"><b>' + l.top + '</b><span>' + l.sub + ' · ' + x.slots.filter((s) => s.free).length + ' متاح</span></button>'; }).join('') + '</div>' +
-      '<div class="slots">' + d.slots.map((s) => '<button class="slot ' + (S.slot && S.slot.iso === s.iso ? 'on' : '') + '" data-s="' + esc(s.iso) + '" data-t="' + s.t + '" ' + (s.free ? '' : 'disabled') + '>' + t12(s.t) + '<small>' + (s.free ? 'متاح' : 'محجوز') + '</small></button>').join('') + '</div>' +
-      '<button class="btn" id="next" ' + (S.slot ? '' : 'disabled') + '>التالي</button>';
+      '<div class="slots">' + d.slots.map((s) => '<button class="slot ' + (S.slot && S.slot.iso === s.iso ? 'on' : '') + '" data-s="' + esc(s.iso) + '" data-t="' + s.t + '" ' + (s.free ? '' : 'disabled') + '><span>' + t12(s.t) + '</span><small>' + (s.free ? 'متاح' : 'محجوز') + '</small></button>').join('') + '</div>' +
+      '<button class="btn" id="next" ' + (S.slot ? '' : 'disabled') + '>التالي ' + I('arrow-left') + '</button>';
     $$('[data-d]').forEach((b) => { b.onclick = () => { S.day = +b.dataset.d; S.slot = null; renderPick(); }; });
     $$('.slot:not([disabled])').forEach((b) => { b.onclick = () => { S.slot = { iso: b.dataset.s, t: b.dataset.t, date: d.date, label: dayLabel(d) }; renderPick(); }; });
     $('#next').onclick = renderForm;
@@ -142,7 +177,7 @@
   const CHANNELS = ['زيارات مباشرة للمعرض', 'إنستجرام', 'تيك توك', 'سناب شات', 'إعلانات ممولة', 'ترشيحات', 'ما نسوي شي حاليًا'];
   function renderForm() {
     const v = S.form || {};
-    card.innerHTML = stepsBar(2) + '<h2>عرفنا عليك</h2><div class="picked">📅 ' + S.slot.label.top + ' ' + S.slot.label.sub + ' · الساعة ' + t12(S.slot.t) + '</div><button class="btn ghost" id="back" style="margin-top:8px">غيّر الموعد</button>' +
+    card.innerHTML = stepsBar(2) + '<h2>عرفنا عليك</h2><div class="picked">' + I('calendar-clock') + S.slot.label.top + ' ' + S.slot.label.sub + ' · الساعة ' + t12(S.slot.t) + '</div><button class="btn ghost" id="back" style="margin-top:8px">غيّر الموعد</button>' +
       '<form id="f" novalidate><input class="hp" name="website" tabindex="-1" autocomplete="off">' +
       '<div class="grid2"><label class="field"><span>اسمك</span><input name="name" required autocomplete="name" value="' + esc(v.name) + '"></label>' +
       '<label class="field"><span>اسم المعرض</span><input name="business" required value="' + esc(v.business) + '"></label></div>' +
@@ -154,7 +189,7 @@
       '<div class="field"><span>من وين تجيبون عملاءكم الحين؟</span><div class="chips">' + CHANNELS.map((c) => '<button type="button" class="chip ' + (S.channels.includes(c) ? 'on' : '') + '" data-c="' + esc(c) + '">' + esc(c) + '</button>').join('') + '</div></div>' +
       '<label class="field"><span>إيش السبب الأساسي اللي خلاك تحجز المكالمة؟</span><textarea name="reason" required placeholder="مثلًا: ودي أزيد الزيارات للمعرض، فتحنا فرع جديد…">' + esc(v.reason) + '</textarea></label>' +
       (CFG.turnstileSiteKey ? '<div class="cf-turnstile" data-sitekey="' + esc(CFG.turnstileSiteKey) + '" data-language="ar" data-theme="dark"></div>' : '') +
-      '<p class="err" id="err"></p><button class="btn" id="go">أكّد الحجز</button><p class="muted">بياناتك ما تُستخدم إلا للتواصل معك بخصوص المكالمة.</p></form>';
+      '<p class="err" id="err"></p><button class="btn" id="go">' + I('check') + 'أكّد الحجز</button><p class="muted">بياناتك ما تُستخدم إلا للتواصل معك بخصوص المكالمة.</p></form>';
     if (CFG.turnstileSiteKey && !window.turnstile) { const s = document.createElement('script'); s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js'; s.async = true; document.head.appendChild(s); }
     else if (window.turnstile) window.turnstile.render('.cf-turnstile');
     $('#back').onclick = () => { S.form = collect(); renderPick(); };
@@ -180,21 +215,21 @@
     try {
       const j = DEMO ? await new Promise((r) => setTimeout(() => r({ ok: true, meetLink: '' }), 700)) : await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) }).then((r) => r.json());
       if (j.ok) return done(j);
-      const msg = { slot_taken: 'الموعد هذا انحجز الحين 🙏 اختر وقت ثاني.', bad_slot: 'الموعد هذا ما عاد متاح، اختر وقت ثاني.', invalid: 'راجع بياناتك وجرّب مرة ثانية.', captcha: 'أكّد إنك مو روبوت وجرّب مرة ثانية.', too_many: 'وصلت للحد الأقصى من الحجوزات، كلمنا على الواتساب.', too_fast: 'لحظة… جرّب بعد دقيقة.', busy: 'فيه ضغط الحين، جرّب بعد شوي.' }[j.error] || 'صار خطأ، جرّب مرة ثانية.';
+      const msg = { slot_taken: 'الموعد هذا انحجز الحين، اختر وقت ثاني.', bad_slot: 'الموعد هذا ما عاد متاح، اختر وقت ثاني.', invalid: 'راجع بياناتك وجرّب مرة ثانية.', captcha: 'أكّد إنك مو روبوت وجرّب مرة ثانية.', too_many: 'وصلت للحد الأقصى من الحجوزات، كلمنا على الواتساب.', too_fast: 'لحظة… جرّب بعد دقيقة.', busy: 'فيه ضغط الحين، جرّب بعد شوي.' }[j.error] || 'صار خطأ، جرّب مرة ثانية.';
       if (j.error === 'slot_taken' || j.error === 'bad_slot') { await loadSlots(); const e2 = document.createElement('p'); e2.className = 'err'; e2.textContent = msg; card.prepend(e2); return; }
       err.textContent = msg;
     } catch (_) { err.textContent = 'مفيش اتصال، تأكد من النت وجرّب مرة ثانية.'; }
-    btn.disabled = false; btn.textContent = 'أكّد الحجز';
+    btn.disabled = false; btn.innerHTML = I('check') + 'أكّد الحجز';
   }
 
   function done(j) {
     const start = new Date(S.slot.iso), end = new Date(start.getTime() + 30 * 60000);
     const g = (d) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
     const gcal = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('مكالمة ماجنيفاي · ' + (S.form.business || '')) + '&dates=' + g(start) + '/' + g(end) + (j.meetLink ? '&details=' + encodeURIComponent(j.meetLink) : '');
-    card.innerHTML = stepsBar(3) + '<div class="ok-ico">✓</div><h2>تم الحجز، نشوفك قريب 🙌</h2><div class="picked">📅 ' + S.slot.label.top + ' ' + S.slot.label.sub + ' · الساعة ' + t12(S.slot.t) + '</div>' +
+    card.innerHTML = stepsBar(3) + '<div class="ok-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h2>تم الحجز، نشوفك قريب</h2><div class="picked">' + I('calendar-clock') + S.slot.label.top + ' ' + S.slot.label.sub + ' · الساعة ' + t12(S.slot.t) + '</div>' +
       '<p>' + (j.meetLink ? 'رابط الاجتماع: <a href="' + esc(j.meetLink) + '" style="color:var(--accent)" target="_blank" rel="noopener">افتح جوجل ميت</a><br>' : '') + 'أرسلنا لك التفاصيل على الإيميل، وبنكلمك على الواتساب قبل الموعد.</p>' +
       '<p class="muted">عشان نستفيد من الـ 20 دقيقة: جهّز حساب المعرض على تيك توك أو إنستجرام، وأكثر شي تبي تحسّنه.</p>' +
-      '<a class="btn" style="display:grid;place-items:center;text-decoration:none" href="' + gcal + '" target="_blank" rel="noopener">أضف الموعد لتقويمك</a>';
+      '<a class="btn" href="' + gcal + '" target="_blank" rel="noopener">' + I('calendar') + 'أضف الموعد لتقويمك</a>';
   }
 
   loadSlots();

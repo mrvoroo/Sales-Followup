@@ -4,6 +4,7 @@
   const C = window.FU_CONTENT;
   const API = (window.SALES_CONFIG && window.SALES_CONFIG.apiUrl) || '';
   const DEMO = !API || /[?&]demo\b/.test(location.search);
+  const I = (n, c) => window.ICON(n, c);
   const $ = (s, el) => (el || document).querySelector(s);
   const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
   const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -13,11 +14,11 @@
   document.documentElement.dataset.theme = S.theme;
 
   /* ---------------- status groups ---------------- */
-  const SEQ = ['جديد', 'اتبعت الفيديو', 'شاف الفيديو'];
+  const SEQ = ['جديد', 'اتواصلنا قبل كده', 'اتبعت الفيديو', 'شاف الفيديو'];
   const TALK = ['رد', 'طلب توضيح', 'على تواصل', 'سكرتير', 'سأل عن السعر'];
   const MEET = ['حجز ميتنج', 'الميتنج اتعمل', 'دفع عربون'];
   const CLOSED = ['اشترك', 'غير مهتم', 'مفيش رد', 'رقم غلط'];
-  const pillClass = (s) => s === 'جديد' ? 's-new' : SEQ.includes(s) ? 's-seq' : TALK.includes(s) ? 's-talk' : MEET.includes(s) ? 's-meet' : s === 'اشترك' ? 's-won' : CLOSED.includes(s) ? 's-lost' : '';
+  const pillClass = (s) => s === 'جديد' || s === 'اتواصلنا قبل كده' ? 's-new' : SEQ.includes(s) ? 's-seq' : TALK.includes(s) ? 's-talk' : MEET.includes(s) ? 's-meet' : s === 'اشترك' ? 's-won' : CLOSED.includes(s) ? 's-lost' : '';
   const isOpen = (r) => !CLOSED.includes(r.status);
   /** Which reply template fits a talking status. */
   const REPLY_FOR = { 'رد': 'R1', 'طلب توضيح': 'R3', 'على تواصل': 'R1', 'سكرتير': 'R5', 'سأل عن السعر': 'R2', 'الميتنج اتعمل': '', 'ارجعله بعدين': 'R8', 'حجز ميتنج': 'R10' };
@@ -73,6 +74,7 @@
       mk(4, { business: 'بيت الديكور', name: 'أم سارة', phone: '+966553332221', city: 'الدمام', source: 'إنستجرام', how: 'كلمنا مباشرة على إنستجرام', arrived: new Date(t - 3 * 86400e3).toISOString(), status: 'سأل عن السعر', lastReply: new Date(t - 20 * h).toISOString(), nextAt: new Date(t + 4 * h).toISOString(), touches: 3, step: 'S3' }),
       mk(5, { business: 'معرض النخبة', name: '', phone: '+966559998887', instagram: 'nokhba_home', tiktok: 'nokhba.home', city: 'الرياض', source: 'تواصل مباشر (Outreach)', how: 'إحنا اللي تواصلنا معاه (جلب العملاء من خرائط جوجل / إنستجرام)', status: 'شاف الفيديو', watched: 'نعم', step: 'S2', touches: 2, lastMsgAt: new Date(t - 30 * h).toISOString(), nextAt: new Date(t - 6 * h).toISOString(), arrived: new Date(t - 6 * 86400e3).toISOString() }),
       mk(6, { business: 'أثاث المستقبل', name: 'سعد', phone: '+966554443332', city: 'مكة', source: 'الموقع', how: 'بعت طلب تواصل من الموقع', status: 'اشترك', arrived: new Date(t - 20 * 86400e3).toISOString(), touches: 9 }),
+      mk(9, { business: 'دار الأثاث', name: '', phone: '+966507039090', instagram: 'ksafurniturehouse', city: 'الرياض', source: 'تواصل مباشر (Outreach)', how: 'إحنا اللي تواصلنا معاه (جلب العملاء من خرائط جوجل / إنستجرام)', status: 'اتواصلنا قبل كده', touches: 3, lastMsg: 'متابعة 1 (النظام القديم)', lastMsgAt: new Date(t - 13 * 86400e3).toISOString(), nextAt: new Date(t - 2 * h).toISOString(), arrived: new Date(t - 18 * 86400e3).toISOString(), personal: 'لفت نظري تركيزكم على التصاميم الإيطالية والإسبانية.' }),
       mk(7, { business: 'روائع المجالس', name: '', phone: '+966556667778', city: 'القصيم', source: 'جلب العملاء', how: 'إحنا اللي تواصلنا معاه (جلب العملاء من خرائط جوجل / إنستجرام)', status: 'غير مهتم', arrived: new Date(t - 9 * 86400e3).toISOString(), touches: 4 }),
       mk(8, { business: 'هوم ستايل', name: 'فيصل', phone: '+966558889990', instagram: 'homestyle.sa', snapchat: 'homestyle.sa', website: 'homestyle.example', city: 'الرياض', source: 'فحص الجاهزية', how: 'عمل فحص الجاهزية على الموقع', status: 'جديد', arrived: new Date(t - 1 * h).toISOString(), nextAt: new Date(t - 1 * h).toISOString() })
     ];
@@ -107,7 +109,7 @@
       if (fn === 'crmFuSent') {
         const t = b.templates.find((x) => x.id === (a[1] || {}).templateId);
         r.touches = (Number(r.touches) || 0) + 1; r.lastMsgAt = nowIso; r.lastMsg = t ? t.title : 'رسالة';
-        if (t && t.kind === 'خطوة') { r.step = t.id; if (r.status === 'جديد') r.status = 'اتبعت الفيديو'; r.nextAt = new Date(now() + 24 * 3600e3).toISOString(); }
+        if (t && t.kind === 'خطوة') { r.step = t.id; if (r.status === 'جديد' || r.status === 'اتواصلنا قبل كده') r.status = 'اتبعت الفيديو'; r.nextAt = new Date(now() + 24 * 3600e3).toISOString(); }
         else if (TALK.includes(r.status)) r.nextAt = new Date(now() + 24 * 3600e3).toISOString();
         b.log.push({ date: nowIso, fuId: r.id, business: r.business, kind: t ? t.kind : 'رسالة', title: r.lastMsg, channel: (a[1] || {}).channel, text: (a[1] || {}).text });
       }
@@ -120,10 +122,10 @@
   }
 
   /* ---------------- helpers ---------------- */
-  function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, 2600); }
+  function toast(msg) { const t = $('#toast'); t.innerHTML = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, 2600); }
   async function copy(text) {
     try { await navigator.clipboard.writeText(text); } catch (_) { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
-    toast('اتنسخ ✅');
+    toast('اتنسخ ' + I('check') + '');
   }
   const waDigits = (p) => { let d = String(p || '').replace(/[٠-٩]/g, (c) => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/\D/g, ''); if (d.startsWith('00')) d = d.slice(2); if (/^05\d{8}$/.test(d)) d = '966' + d.slice(1); if (/^5\d{8}$/.test(d)) d = '966' + d; return d.length >= 8 ? d : ''; };
   const waLink = (r, text) => { const d = waDigits(r.phone); return d ? 'https://wa.me/' + d + (text ? '?text=' + encodeURIComponent(text) : '') : ''; };
@@ -136,8 +138,8 @@
   const siteLink = (r) => { const w = String(r.website || '').trim(); return !w ? '' : /^https?:/i.test(w) ? w : 'https://' + w; };
   /** Every channel of the lead, so Ahmad can study the showroom before he writes. Contact itself stays WhatsApp, else Instagram. */
   function channelsHtml(r) {
-    const list = [['💬', 'واتساب', waLink(r), 'wa'], ['📸', 'إنستجرام', igProfile(r), 'ig'], ['👻', 'سناب', snapLink(r), 'snap'], ['🎵', 'تيك توك', tiktokLink(r), 'tt'], ['🌐', 'الموقع', siteLink(r), 'web']];
-    return '<div class="chans">' + list.map((c) => c[2] ? '<a class="chan on ' + c[3] + '" href="' + esc(c[2]) + '" target="_blank" rel="noopener" data-stop><b>' + c[0] + '</b>' + c[1] + '</a>' : '<span class="chan off" title="مش متسجل"><b>' + c[0] + '</b>' + c[1] + '</span>').join('') + '</div>';
+    const list = [['b-whatsapp', 'واتساب', waLink(r), 'wa'], ['b-instagram', 'إنستجرام', igProfile(r), 'ig'], ['b-snapchat', 'سناب', snapLink(r), 'snap'], ['b-tiktok', 'تيك توك', tiktokLink(r), 'tt'], ['globe', 'الموقع', siteLink(r), 'web']];
+    return '<div class="chans">' + list.map((c) => c[2] ? '<a class="chan on ' + c[3] + '" href="' + esc(c[2]) + '" target="_blank" rel="noopener" data-stop>' + I(c[0]) + c[1] + '</a>' : '<span class="chan off" title="مش متسجل">' + I(c[0]) + c[1] + '</span>').join('') + '</div>';
   }
   function fill(text, r) {
     const cfg = (S.board && S.board.config) || {};
@@ -181,14 +183,14 @@
   }
 
   function renderError(msg, old) {
-    $('#app').innerHTML = '<div class="login"><div class="logo-mark"></div><h2 style="margin-top:12px">مش قادر أفتح المتابعة</h2><p class="err">' + esc(msg) + '</p>' +
+    $('#app').innerHTML = '<div class="login"><img class="logo-img" src="logo.webp" alt="ماجنيفاي" width="72" height="72"><h2 style="margin-top:12px">مش قادر أفتح المتابعة</h2><p class="err">' + esc(msg) + '</p>' +
       '<div class="row"><button class="btn primary" id="retry">جرّب تاني</button>' + (old ? '<a class="btn" href="?demo">افتح النسخة التجريبية</a>' : '') + '<button class="btn ghost" id="out">تسجيل خروج</button></div></div>';
     $('#retry').onclick = () => load();
     $('#out').onclick = () => { LS.set('fu-token', ''); renderLogin(); };
   }
 
   function renderLogin() {
-    $('#app').innerHTML = '<div class="login"><div class="logo-mark"></div><h2 style="margin-top:12px">مركز المبيعات</h2><p class="muted">ادخل بنفس إيميل الـ CRM، وهيوصلك كود.</p>' +
+    $('#app').innerHTML = '<div class="login"><img class="logo-img" src="logo.webp" alt="ماجنيفاي" width="72" height="72"><h2 style="margin-top:12px">مركز المبيعات</h2><p class="muted">ادخل بنفس إيميل الـ CRM، وهيوصلك كود.</p>' +
       '<label class="field"><span>الإيميل</span><input id="em" type="email" inputmode="email" autocomplete="email" dir="ltr"></label>' +
       '<div id="codeBox" hidden><label class="field"><span>الكود اللي وصلك</span><input id="cd" inputmode="numeric" autocomplete="one-time-code" dir="ltr"></label></div>' +
       '<p class="err" id="lerr"></p><button class="btn primary big" id="go">ابعت الكود</button><p class="muted" style="margin-top:14px"><a href="?demo">جرّب النسخة التجريبية</a></p></div>';
@@ -211,25 +213,25 @@
   }
 
   /* ---------------- shell ---------------- */
-  const TABS = [['today', '🔥', 'النهارده'], ['leads', '👥', 'الليدز'], ['call', '📞', 'المكالمة'], ['obj', '🛡️', 'الاعتراضات'], ['more', '☰', 'المزيد']];
+  const TABS = [['today', 'flame', 'النهارده'], ['leads', 'users', 'الليدز'], ['call', 'phone-call', 'المكالمة'], ['obj', 'shield-check', 'الاعتراضات'], ['more', 'layout-grid', 'المزيد']];
   function render() {
     if (!S.board) return;
     const due = S.board.rows.filter(isDue).length;
-    $('#app').innerHTML = '<div class="wrap" id="view"></div><nav class="nav">' + TABS.map((t) =>
-      '<button data-tab="' + t[0] + '" class="' + (S.tab === t[0] ? 'on' : '') + '"><b>' + t[1] + '</b>' + t[2] + (t[0] === 'today' && due ? ' <span class="dot">' + due + '</span>' : '') + '</button>').join('') + '</nav>';
-    $$('.nav button').forEach((b) => { b.onclick = () => { S.tab = b.dataset.tab; LS.set('fu-tab', S.tab); render(); window.scrollTo(0, 0); }; });
+    $('#app').innerHTML = '<div class="wrap" id="view"></div><nav class="nav"><div class="nav-brand"><img src="logo.webp" alt="" width="34" height="34">ماجنيفاي</div>' + TABS.map((t) =>
+      '<button data-tab="' + t[0] + '" class="' + (S.tab === t[0] ? 'on' : '') + '"><b>' + I(t[1]) + '</b><span>' + t[2] + '</span>' + (t[0] === 'today' && due ? ' <span class="dot">' + due + '</span>' : '') + '</button>').join('') + '</nav>';
+    $$('.nav button').forEach((b) => { b.onclick = () => { const go = () => { S.tab = b.dataset.tab; LS.set('fu-tab', S.tab); render(); window.scrollTo(0, 0); }; if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(go); else go(); }; });
     ({ today: viewToday, leads: viewLeads, call: viewCall, obj: viewObj, more: viewMore })[S.tab]($('#view'));
   }
-  const head = (title, sub) => '<header class="top"><div class="brand"><i></i>ماجنيفاي · مركز المبيعات</div><h1>' + title + '</h1>' + (sub ? '<p>' + sub + '</p>' : '') + (DEMO ? '<span class="demo-badge">نسخة تجريبية: البيانات مش حقيقية</span>' : '') + '</header>';
+  const head = (title, sub) => '<header class="top"><div class="brand"><img src="logo.webp" alt="" width="22" height="22">ماجنيفاي · مركز المبيعات</div><h1>' + title + '</h1>' + (sub ? '<p>' + sub + '</p>' : '') + (DEMO ? '<span class="demo-badge">نسخة تجريبية: البيانات مش حقيقية</span>' : '') + '</header>';
 
   function leadCard(r, opts) {
     const sug = suggestion(r);
     const late = isDue(r);
     const wa = waLink(r), ig = igLink(r);
     let next = '';
-    if (r.status === 'حجز ميتنج') next = '📅 المكالمة <b>' + fmtDT(r.nextAt) + '</b> (' + rel(r.nextAt) + ')';
+    if (r.status === 'حجز ميتنج') next = '' + I('calendar-clock') + 'المكالمة <b>' + fmtDT(r.nextAt) + '</b> (' + rel(r.nextAt) + ')';
     else if (sug && isOpen(r)) next = 'الجاية: <b>' + esc(sug.title) + '</b>' + (r.nextAt ? ' · ' + (late ? '<span class="pill late">متأخرة ' + rel(r.nextAt).replace('من ', '') + '</span>' : rel(r.nextAt)) : '');
-    else if (r.status === 'ارجعله بعدين') next = '🔁 ترجعله ' + fmtDT(r.nextAt);
+    else if (r.status === 'ارجعله بعدين') next = '' + I('rotate-ccw') + 'ترجعله ' + fmtDT(r.nextAt);
     return '<div class="card lead-card" data-open="' + esc(r.id) + '"><span class="pill ' + pillClass(r.status) + '">' + esc(r.status) + '</span>' +
       '<h3 style="margin-top:6px">' + esc(r.business || 'بدون اسم') + '</h3><div class="meta">' + esc([r.name, r.city, r.source].filter(Boolean).join(' · ')) + '</div>' +
       (next ? '<div class="next">' + next + '</div>' : '') + (opts && opts.actions ? channelsHtml(r) : '') +
@@ -246,20 +248,20 @@
     const sentToday = S.board.log.filter((l) => l.kind !== 'حالة' && dayKey(ts(l.date)) === todayK).length;
     const goal = Number(S.board.config.dailyGoal) || 15;
     const due = rows.filter(isDue).sort((a, b) => ts(a.nextAt) - ts(b.nextAt));
-    const fresh = due.filter((r) => r.status === 'جديد');
-    const follow = due.filter((r) => r.status !== 'جديد');
+    const fresh = due.filter((r) => r.status === 'جديد' || r.status === 'اتواصلنا قبل كده');
+    const follow = due.filter((r) => r.status !== 'جديد' && r.status !== 'اتواصلنا قبل كده');
     const meetings = rows.filter((r) => r.status === 'حجز ميتنج').sort((a, b) => ts(a.nextAt) - ts(b.nextAt));
     const talking = rows.filter((r) => TALK.includes(r.status)).length;
     const hour = Number(new Date(t0 + 3 * 3600e3).toISOString().slice(11, 13));
     const hi = hour < 12 ? 'صباح الخير' : 'مساء الخير';
-    el.innerHTML = head(hi + ' يا ' + esc(S.board.config.sender || 'أحمد') + ' 👋', fmtD(t0) + ' · ابدأ بالردود، بعدها المتابعات، بعدها الجداد') +
-      '<div class="kpis"><div class="kpi hot"><b>' + due.length + '</b><span>محتاجين رسالة دلوقتي</span></div>' +
-      '<div class="kpi"><b>' + sentToday + ' / ' + goal + '</b><span>رسايل النهارده</span><div class="bar"><i style="width:' + Math.min(100, Math.round(sentToday / goal * 100)) + '%"></i></div></div>' +
-      '<div class="kpi warn"><b>' + talking + '</b><span>في محادثة</span></div><div class="kpi good"><b>' + meetings.length + '</b><span>مكالمات محجوزة</span></div></div>' +
-      (meetings.length ? '<div class="sec"><h2>📅 المكالمات الجاية</h2><p>جهّز قبلها بـ 5 دقايق</p></div>' + meetings.map((r) => leadCard(r).replace('</div></div>', '</div><div class="row"><button class="btn hl sm" data-prep="' + esc(r.id) + '" data-stop>جهّز للمكالمة</button></div></div>')).join('') : '') +
-      '<div class="sec"><h2>💬 متابعات مستحقة</h2><p>كل متابعة كل 24 ساعة لحد ما يرد (كلام المدرب)</p></div>' + (follow.length ? follow.map((r) => leadCard(r, { actions: true })).join('') : '<div class="empty">مفيش متابعات مستحقة دلوقتي 👌</div>') +
-      '<div class="sec"><h2>🎬 جداد: فويس + فيديو</h2><p>افتح الكارت، ابعت الفويس والفيديو من عندك، وبعدها النص</p></div>' + (fresh.length ? fresh.map((r) => leadCard(r, { actions: true })).join('') : '<div class="empty">مفيش ليدز جداد</div>') +
-      '<div class="row" style="margin-top:18px"><button class="btn" id="addLead">➕ ضيف ليد</button><button class="btn ghost" id="reload">🔄 تحديث</button></div>';
+    el.innerHTML = head(hi + ' يا ' + esc(S.board.config.sender || 'أحمد'), fmtD(t0) + ' · ابدأ بالردود، بعدها المتابعات، بعدها الجداد') +
+      '<div class="kpis"><div class="kpi hot"><span class="kic">' + I('flame') + '</span><b>' + due.length + '</b><span>محتاجين رسالة دلوقتي</span></div>' +
+      '<div class="kpi"><span class="kic">' + I('send') + '</span><b>' + sentToday + ' / ' + goal + '</b><span>رسايل النهارده</span><div class="bar"><i style="width:' + Math.min(100, Math.round(sentToday / goal * 100)) + '%"></i></div></div>' +
+      '<div class="kpi warn"><span class="kic">' + I('message-circle') + '</span><b>' + talking + '</b><span>في محادثة</span></div><div class="kpi good"><span class="kic">' + I('calendar-clock') + '</span><b>' + meetings.length + '</b><span>مكالمات محجوزة</span></div></div>' +
+      (meetings.length ? '<div class="sec"><h2>' + I('calendar-clock') + 'المكالمات الجاية</h2><p>جهّز قبلها بـ 5 دقايق</p></div>' + '<div class="cards">' + meetings.map((r) => leadCard(r).replace(/<\/div>$/, '<div class="row"><button class="btn hl sm" data-prep="' + esc(r.id) + '" data-stop>' + I('phone-call') + 'جهّز للمكالمة</button></div></div>')).join('') + '</div>' : '') +
+      '<div class="sec"><h2>' + I('message-circle') + 'متابعات مستحقة</h2><p>كل متابعة كل 24 ساعة لحد ما يرد (كلام المدرب)</p></div>' + (follow.length ? '<div class="cards">' + follow.map((r) => leadCard(r, { actions: true })).join('') + '</div>' : '<div class="empty">' + I('circle-check') + 'مفيش متابعات مستحقة دلوقتي</div>') +
+      '<div class="sec"><h2>' + I('video') + 'ابدأ معاهم بالفيديو</h2><p>جداد + اللي اتواصلنا معاهم بالنظام القديم ومردوش: فويس + فيديو، وبعدها النص</p></div>' + (fresh.length ? '<div class="cards">' + fresh.map((r) => leadCard(r, { actions: true })).join('') + '</div>' : '<div class="empty">' + I('inbox') + 'مفيش ليدز جداد</div>') +
+      '<div class="row" style="margin-top:18px"><button class="btn" id="addLead">' + I('plus') + 'ضيف ليد</button><button class="btn ghost" id="reload">' + I('refresh-cw') + 'تحديث</button></div>';
     bindCards(el);
     $$('[data-prep]', el).forEach((b) => { b.onclick = () => { S.callLead = b.dataset.prep; S.tab = 'call'; render(); }; });
     $('#addLead').onclick = openAdd;
@@ -277,10 +279,10 @@
       (!q || [r.business, r.name, r.phone, r.instagram, r.snapchat, r.tiktok, r.website, r.city, r.source].join(' ').toLowerCase().includes(q)))
       .sort((a, b) => (isDue(b) - isDue(a)) || (ts(b.arrived) - ts(a.arrived)));
     el.innerHTML = head('كل الليدز', rows.length + ' ليد من كل مصادر النظام') +
-      '<input class="search" id="q" placeholder="🔎 دوّر بالاسم، الرقم، المدينة…" value="' + esc(S.q) + '">' +
+      '<div class="search-wrap">' + I('search') + '<input class="search" id="q" placeholder="دوّر بالاسم، الرقم، المدينة…" value="' + esc(S.q) + '"></div>' +
       '<div class="chips">' + groups.map((g) => '<button class="chip ' + (S.filter === g[0] ? 'on' : '') + '" data-f="' + esc(g[0]) + '">' + esc(g[0]) + ' <small>' + g[1] + '</small></button>').join('') + '</div>' +
-      '<div id="list">' + (list.length ? list.map((r) => leadCard(r, { actions: true })).join('') : '<div class="empty">مفيش نتايج</div>') + '</div>' +
-      '<div class="row"><button class="btn" id="addLead">➕ ضيف ليد</button><button class="btn" id="xls">⬇️ تنزيل إكسيل</button></div>';
+      '<div id="list" class="cards">' + (list.length ? list.map((r) => leadCard(r, { actions: true })).join('') : '<div class="empty">' + I('search') + 'مفيش نتايج</div>') + '</div>' +
+      '<div class="row"><button class="btn" id="addLead">' + I('plus') + 'ضيف ليد</button><button class="btn" id="xls">' + I('download') + 'تنزيل إكسيل</button></div>';
     bindCards(el);
     $('#q').oninput = (e) => { S.q = e.target.value; const pos = e.target.selectionStart; viewLeads(el); const i = $('#q'); i.focus(); i.setSelectionRange(pos, pos); };
     $$('[data-f]', el).forEach((b) => { b.onclick = () => { S.filter = b.dataset.f; viewLeads(el); }; });
@@ -291,7 +293,7 @@
   /* ---------------- sheet (modal) ---------------- */
   function openSheet(html, onMount) {
     const sh = $('#sheet');
-    sh.innerHTML = '<div class="panel"><button class="x" aria-label="قفل">×</button>' + html + '</div>';
+    sh.innerHTML = '<div class="panel"><button class="x" aria-label="قفل">' + I('x') + '</button>' + html + '</div>';
     sh.hidden = false;
     document.body.style.overflow = 'hidden';
     const close = () => { sh.hidden = true; sh.innerHTML = ''; document.body.style.overflow = ''; };
@@ -311,32 +313,32 @@
     const field = (k, label, type) => '<label class="field"><span>' + label + '</span>' + (type === 'area' ? '<textarea data-k="' + k + '" style="min-height:70px">' + esc(r[k]) + '</textarea>' : '<input data-k="' + k + '" value="' + esc(r[k]) + '"' + (type ? ' type="' + type + '"' : '') + '>') + '</label>';
     const html = '<span class="pill ' + pillClass(r.status) + '">' + esc(r.status) + '</span><h2 style="margin-top:6px">' + esc(r.business) + '</h2>' +
       '<p class="sub">' + esc([r.name, r.city].filter(Boolean).join(' · ')) + '<br>وصل ' + fmtD(r.arrived) + ' · ' + esc(r.how || r.source || '') + '</p>' +
-      '<div class="row">' + (wa ? '<a class="btn wa big" href="' + wa + '" target="_blank" rel="noopener">💬 افتح الواتساب</a>' : '') +
-      (ig && !wa ? '<a class="btn ig big" href="' + ig + '" target="_blank" rel="noopener">📸 رسالة إنستجرام</a>' : '') +
-      (!wa && !ig ? '<div class="empty" style="width:100%">مفيش رقم ولا إنستجرام. ضيفهم تحت.</div>' : '') + '</div>' +
-      '<div class="box"><h3>🔗 كل قنوات العميل</h3>' + channelsHtml(r) + '<p class="muted">التواصل بيكون واتساب، ولو مفيش يبقى إنستجرام. الباقي عشان تفهم المعرض قبل ما تكلمه.</p></div>' +
+      '<div class="row">' + (wa ? '<a class="btn wa big" href="' + wa + '" target="_blank" rel="noopener">' + I('b-whatsapp') + ' افتح الواتساب</a>' : '') +
+      (ig && !wa ? '<a class="btn ig big" href="' + ig + '" target="_blank" rel="noopener">' + I('b-instagram') + ' رسالة إنستجرام</a>' : '') +
+      (!wa && !ig ? '<div class="empty" style="width:100%">' + I('triangle-alert') + 'مفيش رقم ولا إنستجرام. ضيفهم تحت.</div>' : '') + '</div>' +
+      '<div class="box"><h3>' + I('link') + 'كل قنوات العميل</h3>' + channelsHtml(r) + '<p class="muted">التواصل بيكون واتساب، ولو مفيش يبقى إنستجرام. الباقي عشان تفهم المعرض قبل ما تكلمه.</p></div>' +
       '<div class="row">' + (r.phone ? '<button class="btn sm ghost" id="cpPhone">نسخ الرقم <bdi dir="ltr">' + esc(r.phone) + '</bdi></button>' : '') + '</div>' +
-      '<div class="box accent"><h3>✉️ الرسالة المناسبة دلوقتي</h3><select class="search" id="tplSel" style="margin:6px 0">' + tplOptions + '</select><div id="tplTip"></div><div id="tplVoice"></div>' +
+      '<div class="box accent"><h3>' + I('send') + 'الرسالة المناسبة دلوقتي</h3><select class="search" id="tplSel" style="margin:6px 0">' + tplOptions + '</select><div id="tplTip"></div><div id="tplVoice"></div>' +
       '<label class="field"><span>النص (تقدر تعدّله قبل ما تبعته)</span><textarea id="msgText"></textarea></label>' +
-      '<div class="row"><button class="btn primary" id="cpMsg">📋 نسخ النص</button>' + (wa ? '<button class="btn wa" id="waMsg">واتساب بالنص</button>' : '') + '<button class="btn good" id="sent">✅ بعتها</button></div>' +
+      '<div class="row"><button class="btn primary" id="cpMsg">' + I('copy') + 'نسخ النص</button>' + (wa ? '<button class="btn wa" id="waMsg">واتساب بالنص</button>' : '') + '<button class="btn good" id="sent">' + I('check') + 'بعتها</button></div>' +
       '<p class="muted">«بعتها» بتسجل الرسالة وتحط المتابعة الجاية بعد 24 ساعة.</p></div>' +
-      '<div class="box"><h3>🏷️ الحالة</h3><div class="status-grid">' + S.board.statuses.map((s) => '<button class="chip ' + (r.status === s ? 'on' : '') + '" data-st="' + esc(s) + '">' + esc(s) + '</button>').join('') + '</div>' +
+      '<div class="box"><h3>' + I('tag') + 'الحالة</h3><div class="status-grid">' + S.board.statuses.map((s) => '<button class="chip ' + (r.status === s ? 'on' : '') + '" data-st="' + esc(s) + '">' + esc(s) + '</button>').join('') + '</div>' +
       '<div id="stExtra"></div></div>' +
-      '<div class="box"><h3>📝 بيانات الليد</h3>' + field('personal', 'سطر شخصي عن المعرض (بيدخل في الرسالة الأولى)', 'area') +
+      '<div class="box"><h3>' + I('file-text') + 'بيانات الليد</h3>' + field('personal', 'سطر شخصي عن المعرض (بيدخل في الرسالة الأولى)', 'area') +
       '<div class="grid2">' + field('name', 'الاسم') + field('city', 'المدينة') + field('phone', 'الواتساب', 'tel') + field('instagram', 'إنستجرام') + field('snapchat', 'سناب شات') + field('tiktok', 'تيك توك') + '</div>' + field('website', 'الموقع') +
       field('video', 'رابط الفيديو اللي بعته (لوم)') + '<label class="check"><input type="checkbox" id="watched" ' + (r.watched === 'نعم' ? 'checked' : '') + '> شاف الفيديو</label>' +
       '<div class="grid2">' + field('clientsNow', 'عملاء جدد بالشهر الحين') + field('target', 'هدفه خلال 90 يوم') + field('ticket', 'متوسط الفاتورة (ريال)') + field('objection', 'الاعتراض') + '</div>' +
       field('reason', 'سبب الحجز / الوجع بكلامه', 'area') + field('recording', 'رابط تسجيل المكالمة') + field('deposit', 'العربون') + field('notes', 'ملاحظات', 'area') +
-      '<div class="row"><button class="btn primary" id="saveF">💾 حفظ البيانات</button><button class="btn hl" id="prep">📞 جهّز للمكالمة</button></div></div>' +
-      '<div class="box"><h3>🕓 اللي حصل</h3><div class="hist">' + (hist.length ? hist.map((l) => '<div><b>' + esc(l.title) + '</b>' + (l.channel ? ' · ' + esc(l.channel) : '') + '<br><small>' + fmtDT(l.date) + '</small></div>').join('') : '<div>لسه مفيش رسايل اتسجلت</div>') + '</div>' +
+      '<div class="row"><button class="btn primary" id="saveF">' + I('check') + 'حفظ البيانات</button><button class="btn hl" id="prep">' + I('phone-call') + 'جهّز للمكالمة</button></div></div>' +
+      '<div class="box"><h3>' + I('history') + 'اللي حصل</h3><div class="hist">' + (hist.length ? hist.map((l) => '<div><b>' + esc(l.title) + '</b>' + (l.channel ? ' · ' + esc(l.channel) : '') + '<br><small>' + fmtDT(l.date) + '</small></div>').join('') : '<div>لسه مفيش رسايل اتسجلت</div>') + '</div>' +
       '<p class="muted">عدد الرسايل: ' + (Number(r.touches) || 0) + (r.lastMsgAt ? ' · آخر رسالة ' + rel(r.lastMsgAt) : '') + '</p></div>';
     openSheet(html, (p, close) => {
       const sel = $('#tplSel', p);
       const showTpl = () => {
         const t = tplById(sel.value);
         $('#msgText', p).value = t ? fill(t.body, r) : '';
-        $('#tplTip', p).innerHTML = t && t.tip ? '<div class="tip">💡 ' + esc(fill(t.tip, r)) + '</div>' : '';
-        $('#tplVoice', p).innerHTML = t && t.voice ? '<div class="voice"><b>🎙️ قول في الفويس:</b>' + esc(fill(t.voice, r)) + '</div><div class="row"><button class="btn sm" id="cpVoice">نسخ نص الفويس</button></div>' : '';
+        $('#tplTip', p).innerHTML = t && t.tip ? '<div class="tip">' + I('lightbulb') + '' + esc(fill(t.tip, r)) + '</div>' : '';
+        $('#tplVoice', p).innerHTML = t && t.voice ? '<div class="voice"><b>' + I('mic') + 'قول في الفويس:</b>' + esc(fill(t.voice, r)) + '</div><div class="row"><button class="btn sm" id="cpVoice">نسخ نص الفويس</button></div>' : '';
         const cv = $('#cpVoice', p); if (cv) cv.onclick = () => copy(fill(t.voice, r));
       };
       sel.value = sug ? sug.id : (steps()[0] || {}).id;
@@ -348,7 +350,7 @@
         const res = await act(e.currentTarget, () => api('crmFuSent', r.id, { templateId: sel.value, text: $('#msgText', p).value, channel: waLink(r) ? 'واتساب' : 'إنستجرام' }));
         replace(res.row);
         S.board.log.push({ date: new Date().toISOString(), fuId: r.id, business: r.business, kind: 'خطوة', title: (tplById(sel.value) || {}).title || 'رسالة' });
-        toast('اتسجلت ✅ المتابعة الجاية ' + (res.row.nextAt ? rel(res.row.nextAt) : ''));
+        toast('اتسجلت ' + I('check') + 'المتابعة الجاية ' + (res.row.nextAt ? rel(res.row.nextAt) : ''));
         close(); render();
       };
       $$('[data-st]', p).forEach((b) => {
@@ -374,20 +376,20 @@
         $$('[data-k]', p).forEach((i) => { patch[i.dataset.k] = i.value; });
         patch.watched = $('#watched', p).checked ? 'نعم' : '';
         const res = await act(e.currentTarget, () => api('crmFuSave', r.id, patch));
-        replace(res.row); toast('اتحفظ ✅'); render();
+        replace(res.row); toast('اتحفظ ' + I('check') + ''); render();
       };
       $('#prep', p).onclick = () => { close(); S.callLead = r.id; S.tab = 'call'; render(); };
     });
   }
 
   function openAdd() {
-    openSheet('<h2>➕ ليد جديد</h2><p class="sub">لو جالك ليد من برا النظام (معرفة، إعلان، رسالة)</p>' +
+    openSheet('<h2>' + I('plus') + 'ليد جديد</h2><p class="sub">لو جالك ليد من برا النظام (معرفة، إعلان، رسالة)</p>' +
       ['business:اسم المعرض', 'name:اسم صاحب القرار', 'phone:رقم الواتساب', 'instagram:حساب إنستجرام', 'snapchat:سناب شات', 'tiktok:تيك توك', 'website:الموقع', 'city:المدينة', 'source:جالك منين؟'].map((f) => { const [k, l] = f.split(':'); return '<label class="field"><span>' + l + '</span><input data-k="' + k + '"></label>'; }).join('') +
       '<label class="field"><span>سطر شخصي عن المعرض</span><textarea data-k="personal" style="min-height:70px"></textarea></label><button class="btn primary big" id="addGo">إضافة</button>', (p, close) => {
       $('#addGo', p).onclick = async (e) => {
         const d = {}; $$('[data-k]', p).forEach((i) => { d[i.dataset.k] = i.value.trim(); });
         await act(e.currentTarget, () => api('crmFuAdd', d));
-        toast('اتضاف ✅'); close(); load(true);
+        toast('اتضاف ' + I('check') + ''); close(); load(true);
       };
     });
   }
@@ -404,27 +406,27 @@
     const fillL = (s) => fill(s, r || {});
     el.innerHTML = head('جهّز للمكالمة', 'الخطوات اللي اتعلمتها من المدرب، قدامك وانت بتتكلم') +
       '<select class="search" id="who"><option value="">اختار الليد…</option>' + cands.map((x) => '<option value="' + esc(x.id) + '" ' + (r && r.id === x.id ? 'selected' : '') + '>' + esc(x.business) + ' · ' + esc(x.status) + '</option>').join('') + '</select>' +
-      (r ? '<div class="box" style="margin-top:12px"><h3>' + esc(r.business) + '</h3><p class="muted">' + esc([r.name, r.city].filter(Boolean).join(' · ')) + (r.status === 'حجز ميتنج' ? '<br>📅 ' + fmtDT(r.nextAt) : '') + '</p>' + (r.reason ? '<div class="say">سبب الحجز: ' + esc(r.reason) + '</div>' : '') + '</div>' : '') +
-      '<div style="margin:10px 0"><span class="timer" id="timer">⏱️ 00:00</span> <button class="btn sm" id="tgo">ابدأ العداد</button></div>' +
-      '<div class="box"><h3>✅ قبل المكالمة</h3>' + call.before.map((b, i) => '<label class="check" style="display:flex;justify-content:center"><input type="checkbox" data-pre="' + i + '" ' + (done['pre' + i] ? 'checked' : '') + '> ' + esc(b) + '</label>').join('') + '</div>' +
-      '<div class="box"><h3>⛔ كلمات ممنوعة</h3><div class="words no">' + call.forbidden.map((w) => '<span>' + esc(w) + '</span>').join('') + '</div><h3 style="margin-top:10px">✅ قول بدالها</h3><div class="words yes">' + call.use.map((w) => '<span>' + esc(w) + '</span>').join('') + '</div></div>' +
+      (r ? '<div class="box" style="margin-top:12px"><h3>' + esc(r.business) + '</h3><p class="muted">' + esc([r.name, r.city].filter(Boolean).join(' · ')) + (r.status === 'حجز ميتنج' ? '<br>' + I('calendar-clock') + '' + fmtDT(r.nextAt) : '') + '</p>' + (r.reason ? '<div class="say">سبب الحجز: ' + esc(r.reason) + '</div>' : '') + '</div>' : '') +
+      '<div class="two"><div><div style="margin:10px 0"><span class="timer" id="timer">' + I('timer') + ' 00:00</span> <button class="btn sm" id="tgo">ابدأ العداد</button></div>' +
+      '<div class="box"><h3>' + I('check') + 'قبل المكالمة</h3>' + call.before.map((b, i) => '<label class="check" style="display:flex;justify-content:center"><input type="checkbox" data-pre="' + i + '" ' + (done['pre' + i] ? 'checked' : '') + '> ' + esc(b) + '</label>').join('') + '</div>' +
+      '<div class="box"><h3>' + I('ban') + 'كلمات ممنوعة</h3><div class="words no">' + call.forbidden.map((w) => '<span>' + esc(w) + '</span>').join('') + '</div><h3 style="margin-top:10px">' + I('check') + 'قول بدالها</h3><div class="words yes">' + call.use.map((w) => '<span>' + esc(w) + '</span>').join('') + '</div></div>' +
       call.steps.map((s) => '<div class="step ' + (done['s' + s.n] ? 'done' : '') + '" data-step="' + s.n + '"><span class="n">' + s.n + '</span><h3>' + esc(s.title) + '</h3>' +
-        s.say.map((l) => '<div class="say">🗣️ ' + esc(fillL(l)) + '</div>').join('') +
-        s.ask.map((q, qi) => '<div class="ask"><label>❓ ' + esc(fillL(q)) + '</label><textarea data-ans="' + s.n + '_' + qi + '" placeholder="اكتب إجابته بكلامه…">' + esc(ans[s.n + '_' + qi] || '') + '</textarea></div>').join('') +
-        (s.tip ? '<div class="tip">💡 ' + esc(s.tip) + '</div>' : '') + (s.n === 7 ? '<div class="silence">بعد السعر: اسكت… وابتسم 🤐🙂</div>' : '') +
+        s.say.map((l) => '<div class="say">' + I('message-square-quote') + '' + esc(fillL(l)) + '</div>').join('') +
+        s.ask.map((q, qi) => '<div class="ask"><label>' + I('info') + esc(fillL(q)) + '</label><textarea data-ans="' + s.n + '_' + qi + '" placeholder="اكتب إجابته بكلامه…">' + esc(ans[s.n + '_' + qi] || '') + '</textarea></div>').join('') +
+        (s.tip ? '<div class="tip">' + I('lightbulb') + '' + esc(s.tip) + '</div>' : '') + (s.n === 7 ? '<div class="silence">' + I('volume-x') + 'بعد السعر: اسكت… وابتسم</div>' : '') +
         '<label class="check"><input type="checkbox" data-done="' + s.n + '" ' + (done['s' + s.n] ? 'checked' : '') + '> خلصت الخطوة دي</label></div>').join('') +
-      '<div class="box accent"><h3>🧮 حاسبة الوجع (خطوة 1 و 7)</h3><div class="calc">' +
+      '</div><div class="sticky"><div class="box accent"><h3>' + I('calculator') + 'حاسبة الوجع (خطوة 1 و 7)</h3><div class="calc">' +
       '<label class="field"><span>عملاء جدد بالشهر الحين</span><input id="cNow" inputmode="numeric" value="' + esc(saved.clientsNow || (r && r.clientsNow) || '') + '"></label>' +
       '<label class="field"><span>هدفه بالشهر (خلال 90 يوم)</span><input id="cTarget" inputmode="numeric" value="' + esc(saved.target || (r && r.target) || '') + '"></label>' +
       '<label class="field"><span>متوسط فاتورة العميل (ريال)</span><input id="cTicket" inputmode="numeric" value="' + esc(saved.ticket || (r && r.ticket) || '') + '"></label>' +
       '<label class="field"><span>سعر الباقة بالشهر ($)</span><input id="cPrice" inputmode="numeric" value="' + esc(saved.price || 1000) + '"></label></div>' +
       '<div class="row"><button class="btn sm" id="c50">هدف = زيادة 50%</button></div><div id="calcOut"></div></div>' +
-      '<div class="box"><h3>📦 الباقات</h3><div class="pkg">' + S.board.packages.map((p) => '<div><b>' + esc(p.name) + '</b><span class="muted">' + esc(p.en || '') + '</span><p style="margin:4px 0">' + esc(p.desc) + '</p><span class="pill">' + esc(p.price) + '</span></div>').join('') + '</div>' +
+      '<div class="box"><h3>' + I('package') + 'الباقات</h3><div class="pkg">' + S.board.packages.map((p) => '<div><b>' + esc(p.name) + '</b><span class="muted">' + esc(p.en || '') + '</span><p style="margin:4px 0">' + esc(p.desc) + '</p><span class="pill">' + esc(p.price) + '</span></div>').join('') + '</div>' +
       '<h3 style="margin-top:12px">' + esc(S.board.offer.title) + '</h3>' + S.board.offer.lines.map((l) => '<p style="margin:2px 0">' + esc(l) + '</p>').join('') + '</div>' +
-      '<div class="box"><h3>🛡️ اعتراض طلع في المكالمة؟</h3><div class="chips">' + S.board.objections.map((o) => '<button class="chip" data-obj="' + esc(o.id) + '">' + esc(o.title) + '</button>').join('') + '</div></div>' +
-      '<div class="box"><h3>⭐ قواعد ذهبية</h3>' + call.golden.map((g) => '<p style="margin:4px 0">• ' + esc(g) + '</p>').join('') + '</div>' +
+      '<div class="box"><h3>' + I('shield-check') + 'اعتراض طلع في المكالمة؟</h3><div class="chips">' + S.board.objections.map((o) => '<button class="chip" data-obj="' + esc(o.id) + '">' + esc(o.title) + '</button>').join('') + '</div></div>' +
+      '<div class="box"><h3>' + I('star') + 'قواعد ذهبية</h3>' + call.golden.map((g) => '<p style="margin:4px 0">• ' + esc(g) + '</p>').join('') + '</div>' +
       (r ? '<div class="box"><label class="field"><span>رابط تسجيل المكالمة</span><input id="cRec" value="' + esc(saved.recording || r.recording || '') + '"></label><label class="field"><span>العربون</span><input id="cDep" value="' + esc(saved.deposit || r.deposit || '') + '"></label><label class="field"><span>ملاحظات بعد المكالمة</span><textarea id="cNotes">' + esc(saved.notes || '') + '</textarea></label>' +
-        '<div class="row"><button class="btn primary big" id="cSave">💾 حفظ المكالمة</button></div><div class="row"><button class="btn sm" data-q="الميتنج اتعمل">✔️ الميتنج اتعمل</button><button class="btn sm good" data-q="دفع عربون">💰 دفع عربون</button><button class="btn sm good" data-q="اشترك">🎉 اشترك</button></div></div>' : '<div class="empty">اختار ليد فوق عشان تحفظ الإجابات في الكارت بتاعه</div>');
+        '<div class="row"><button class="btn primary big" id="cSave">' + I('check') + 'حفظ المكالمة</button></div><div class="row"><button class="btn sm" data-q="الميتنج اتعمل">' + I('circle-check') + 'الميتنج اتعمل</button><button class="btn sm good" data-q="دفع عربون">' + I('hand-coins') + 'دفع عربون</button><button class="btn sm good" data-q="اشترك">' + I('badge-check') + 'اشترك</button></div></div>' : '<div class="empty">' + I('user') + 'اختار ليد فوق عشان تحفظ الإجابات في الكارت بتاعه</div>') + '</div></div>';
 
     $('#who').onchange = (e) => { S.callLead = e.target.value; viewCall(el); };
     const calc = () => {
@@ -439,7 +441,7 @@
     $$('[data-done]', el).forEach((c) => { c.onchange = () => c.closest('.step').classList.toggle('done', c.checked); });
     $$('[data-obj]', el).forEach((b) => { b.onclick = () => openObjection(b.dataset.obj); });
     const tm = $('#timer');
-    const tick = () => { const s = Math.floor((now() - S.timerStart) / 1000); tm.textContent = '⏱️ ' + String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0') + (s > 1200 ? ' ⚠️' : ''); };
+    const tick = () => { const s = Math.floor((now() - S.timerStart) / 1000); tm.innerHTML = I('timer') + ' ' + String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0') + (s > 1200 ? ' ' + I('triangle-alert') + '' : ''); };
     if (S.timer) tick();
     $('#tgo').onclick = () => { if (S.timer) { clearInterval(S.timer); S.timer = null; $('#tgo').textContent = 'ابدأ العداد'; return; } S.timerStart = now(); S.timer = setInterval(() => { if ($('#timer')) tick(); }, 1000); $('#tgo').textContent = 'وقّف'; };
     if (S.timer) $('#tgo').textContent = 'وقّف';
@@ -452,7 +454,7 @@
       const obj = o.answers['6_0']; if (obj) o.objection = obj.slice(0, 200);
       return o;
     };
-    $('#cSave').onclick = async (e) => { const res = await act(e.currentTarget, () => api('crmFuSaveCall', r.id, collect())); replace(res.row); toast('اتحفظت المكالمة ✅'); };
+    $('#cSave').onclick = async (e) => { const res = await act(e.currentTarget, () => api('crmFuSaveCall', r.id, collect())); replace(res.row); toast('اتحفظت المكالمة ' + I('check') + ''); };
     $$('[data-q]', el).forEach((b) => {
       b.onclick = async () => {
         await api('crmFuSaveCall', r.id, collect()).then((res) => replace(res.row)).catch(() => {});
@@ -468,18 +470,18 @@
     if (!o) return;
     const r = rowById(S.callLead) || {};
     const text = fill(o.body, r) + (o.close ? '\n\n' + fill(o.close, r) : '');
-    openSheet('<h2>🛡️ ' + esc(o.title) + '</h2><div class="say msg" style="margin-top:12px">' + esc(fill(o.body, r)) + '</div>' + (o.close ? '<div class="say msg" style="background:var(--accent-soft)"><b>سؤال الإقفال:</b>\n' + esc(fill(o.close, r)) + '</div>' : '') +
-      (o.tip ? '<div class="tip">💡 ' + esc(o.tip) + '</div>' : '') + '<div class="row"><button class="btn primary" id="cpO">📋 نسخ الرد</button></div>', (p) => { $('#cpO', p).onclick = () => copy(text); });
+    openSheet('<h2>' + I('shield-check') + '' + esc(o.title) + '</h2><div class="say msg" style="margin-top:12px">' + esc(fill(o.body, r)) + '</div>' + (o.close ? '<div class="say msg" style="background:var(--accent-soft)"><b>سؤال الإقفال:</b>\n' + esc(fill(o.close, r)) + '</div>' : '') +
+      (o.tip ? '<div class="tip">' + I('lightbulb') + '' + esc(o.tip) + '</div>' : '') + '<div class="row"><button class="btn primary" id="cpO">' + I('copy') + 'نسخ الرد</button></div>', (p) => { $('#cpO', p).onclick = () => copy(text); });
   }
   function viewObj(el) {
     const q = (S.oq || '').trim();
     const list = S.board.objections.filter((o) => !q || (o.title + ' ' + o.keywords + ' ' + o.body).includes(q));
     el.innerHTML = head('الردود على الاعتراضات', 'دوّر بكلمة من كلام العميل: «غالي»، «أفكر»، «ثقة»…') +
-      '<input class="search" id="oq" placeholder="🔎 العميل قال إيه؟" value="' + esc(S.oq || '') + '">' +
-      '<div style="margin-top:12px">' + (list.length ? list.map((o) => '<div class="card"><h3>' + esc(o.title) + '</h3><div class="say msg">' + esc(fill(o.body, {})) + '</div>' + (o.close ? '<div class="say msg" style="background:var(--accent-soft)">' + esc(fill(o.close, {})) + '</div>' : '') + (o.tip ? '<div class="tip">💡 ' + esc(o.tip) + '</div>' : '') +
-        '<div class="row"><button class="btn sm primary" data-cp="' + esc(o.id) + '">📋 نسخ</button><button class="btn sm ghost" data-ed="' + esc(o.id) + '">✏️ تعديل</button></div></div>').join('') : '<div class="empty">مفيش رد بالكلمة دي. ضيف واحد جديد تحت.</div>') + '</div>' +
-      '<div class="sec"><h2>💬 ردود الشات الجاهزة</h2><p>لما العميل يرد على الواتساب</p></div>' + replies().map((t) => '<div class="card"><span class="pill">' + esc(t.trigger) + '</span><h3 style="margin-top:6px">' + esc(t.title) + '</h3><div class="say msg">' + esc(fill(t.body, {})) + '</div>' + (t.tip ? '<div class="tip">💡 ' + esc(t.tip) + '</div>' : '') + '<div class="row"><button class="btn sm primary" data-cpt="' + esc(t.id) + '">📋 نسخ</button></div></div>').join('') +
-      '<div class="row"><button class="btn" id="newObj">➕ اعتراض جديد</button></div>';
+      '<div class="search-wrap">' + I('search') + '<input class="search" id="oq" placeholder="العميل قال إيه؟" value="' + esc(S.oq || '') + '"></div>' +
+      '<div style="margin-top:12px">' + (list.length ? list.map((o) => '<div class="card"><h3>' + esc(o.title) + '</h3><div class="say msg">' + esc(fill(o.body, {})) + '</div>' + (o.close ? '<div class="say msg" style="background:var(--accent-soft)">' + esc(fill(o.close, {})) + '</div>' : '') + (o.tip ? '<div class="tip">' + I('lightbulb') + '' + esc(o.tip) + '</div>' : '') +
+        '<div class="row"><button class="btn sm primary" data-cp="' + esc(o.id) + '">' + I('copy') + 'نسخ</button><button class="btn sm ghost" data-ed="' + esc(o.id) + '">' + I('pen-line') + 'تعديل</button></div></div>').join('') : '<div class="empty">مفيش رد بالكلمة دي. ضيف واحد جديد تحت.</div>') + '</div>' +
+      '<div class="sec"><h2>' + I('message-circle') + 'ردود الشات الجاهزة</h2><p>لما العميل يرد على الواتساب</p></div>' + replies().map((t) => '<div class="card"><span class="pill">' + esc(t.trigger) + '</span><h3 style="margin-top:6px">' + esc(t.title) + '</h3><div class="say msg">' + esc(fill(t.body, {})) + '</div>' + (t.tip ? '<div class="tip">' + I('lightbulb') + '' + esc(t.tip) + '</div>' : '') + '<div class="row"><button class="btn sm primary" data-cpt="' + esc(t.id) + '">' + I('copy') + 'نسخ</button></div></div>').join('') +
+      '<div class="row"><button class="btn" id="newObj">' + I('plus') + 'اعتراض جديد</button></div>';
     $('#oq').oninput = (e) => { S.oq = e.target.value; const pos = e.target.selectionStart; viewObj(el); const i = $('#oq'); i.focus(); i.setSelectionRange(pos, pos); };
     $$('[data-cp]', el).forEach((b) => { b.onclick = () => { const o = S.board.objections.find((x) => x.id === b.dataset.cp); copy(fill(o.body, {}) + (o.close ? '\n\n' + fill(o.close, {}) : '')); }; });
     $$('[data-cpt]', el).forEach((b) => { b.onclick = () => copy(fill(tplById(b.dataset.cpt).body, {})); });
@@ -487,14 +489,14 @@
     $('#newObj').onclick = () => editObjection({ id: '', title: '', keywords: '', body: '', close: '', tip: '' });
   }
   function editObjection(o) {
-    openSheet('<h2>' + (o.id ? '✏️ تعديل الرد' : '➕ اعتراض جديد') + '</h2>' +
+    openSheet('<h2>' + (o.id ? '' + I('pen-line') + 'تعديل الرد' : '' + I('plus') + 'اعتراض جديد') + '</h2>' +
       '<label class="field"><span>الاعتراض (كلام العميل)</span><input id="eT" value="' + esc(o.title) + '"></label><label class="field"><span>كلمات البحث</span><input id="eK" value="' + esc(o.keywords) + '"></label>' +
       '<label class="field"><span>الرد</span><textarea id="eB">' + esc(o.body) + '</textarea></label><label class="field"><span>سؤال الإقفال</span><textarea id="eC" style="min-height:60px">' + esc(o.close) + '</textarea></label>' +
-      '<label class="field"><span>ملاحظة لك</span><textarea id="eP" style="min-height:60px">' + esc(o.tip) + '</textarea></label><button class="btn primary big" id="eS">💾 حفظ</button>', (p, close) => {
+      '<label class="field"><span>ملاحظة لك</span><textarea id="eP" style="min-height:60px">' + esc(o.tip) + '</textarea></label><button class="btn primary big" id="eS">' + I('check') + 'حفظ</button>', (p, close) => {
       $('#eS', p).onclick = async (e) => {
         const d = { id: o.id, title: $('#eT', p).value, keywords: $('#eK', p).value, body: $('#eB', p).value, close: $('#eC', p).value, tip: $('#eP', p).value };
         await act(e.currentTarget, () => api('crmFuSaveTemplate', 'objection', d));
-        toast('اتحفظ ✅'); close(); load(true);
+        toast('اتحفظ ' + I('check') + ''); close(); load(true);
       };
     });
   }
@@ -502,7 +504,7 @@
   /* ---------------- المزيد: الرسايل، أرقامي، الإعدادات ---------------- */
   function viewMore(el) {
     const sub = S.sub || 'nums';
-    el.innerHTML = head('المزيد') + '<div class="chips">' + [['nums', '📊 أرقامي'], ['tpl', '✉️ رسايل المتابعة'], ['set', '⚙️ الإعدادات']].map((t) => '<button class="chip ' + (sub === t[0] ? 'on' : '') + '" data-sub="' + t[0] + '">' + t[1] + '</button>').join('') + '</div><div id="subv"></div>';
+    el.innerHTML = head('المزيد') + '<div class="chips">' + [['nums', '' + I('chart-column') + 'أرقامي'], ['tpl', '' + I('send') + 'رسايل المتابعة'], ['set', '' + I('settings') + 'الإعدادات']].map((t) => '<button class="chip ' + (sub === t[0] ? 'on' : '') + '" data-sub="' + t[0] + '">' + t[1] + '</button>').join('') + '</div><div id="subv"></div>';
     $$('[data-sub]', el).forEach((b) => { b.onclick = () => { S.sub = b.dataset.sub; viewMore(el); }; });
     ({ nums: viewNums, tpl: viewTpl, set: viewSet })[sub]($('#subv', el));
   }
@@ -520,31 +522,31 @@
     const max = Math.max(1, ...days.map((d) => d[1]));
     const src = {}; rows.forEach((r) => { const s = r.source || 'غير معروف'; src[s] = (src[s] || 0) + 1; });
     const conv = (a, b) => b ? Math.round(a / b * 100) + '%' : '—';
-    el.innerHTML = '<div class="box"><h3>🔻 القمع</h3><div class="funnel">' + steps.map((s) => '<div><span>' + s[0] + '</span><i style="width:' + Math.max(2, s[1] / n * 100) + '%"></i><b>' + s[1] + '</b></div>').join('') + '</div>' +
+    el.innerHTML = '<div class="box"><h3>' + I('chart-column') + 'القمع</h3><div class="funnel">' + steps.map((s) => '<div><span>' + s[0] + '</span><i style="width:' + Math.max(2, s[1] / n * 100) + '%"></i><b>' + s[1] + '</b></div>').join('') + '</div>' +
       '<p class="muted">من الرد للحجز: ' + conv(booked, replied) + ' · من المكالمة للاشتراك: ' + conv(won, met) + '</p>' +
-      '<div class="tip">💡 ردود كتير ومكالمات قليلة؟ المشكلة بعد الرد: بتتأخر أو بتبعت كلام كتير بدل ما تطلب موعد. ومفيش ردود خالص بعد 50 رسالة؟ غيّر الفيديو أو أول سطر.</div></div>' +
-      '<div class="box"><h3>📅 رسايلك آخر 14 يوم</h3><div class="days">' + days.map((d) => '<div><b>' + (d[1] || '') + '</b><i style="height:' + (d[1] / max * 90) + '%"></i>' + d[0].slice(8) + '</div>').join('') + '</div><p class="muted">الهدف ' + (S.board.config.dailyGoal || 15) + ' رسالة باليوم</p></div>' +
-      '<div class="box"><h3>📥 الليدز جت منين</h3>' + Object.keys(src).sort((a, b) => src[b] - src[a]).map((s) => '<p style="margin:3px 0">' + esc(s) + ': <b>' + src[s] + '</b></p>').join('') + '</div>' +
-      '<div class="row"><button class="btn primary" id="xls2">⬇️ تنزيل كل الليدز إكسيل</button></div>';
+      '<div class="tip">' + I('lightbulb') + 'ردود كتير ومكالمات قليلة؟ المشكلة بعد الرد: بتتأخر أو بتبعت كلام كتير بدل ما تطلب موعد. ومفيش ردود خالص بعد 50 رسالة؟ غيّر الفيديو أو أول سطر.</div></div>' +
+      '<div class="box"><h3>' + I('calendar-clock') + 'رسايلك آخر 14 يوم</h3><div class="days">' + days.map((d) => '<div><b>' + (d[1] || '') + '</b><i style="height:' + (d[1] / max * 90) + '%"></i>' + d[0].slice(8) + '</div>').join('') + '</div><p class="muted">الهدف ' + (S.board.config.dailyGoal || 15) + ' رسالة باليوم</p></div>' +
+      '<div class="box"><h3>' + I('inbox') + 'الليدز جت منين</h3>' + Object.keys(src).sort((a, b) => src[b] - src[a]).map((s) => '<p style="margin:3px 0">' + esc(s) + ': <b>' + src[s] + '</b></p>').join('') + '</div>' +
+      '<div class="row"><button class="btn primary" id="xls2">' + I('download') + 'تنزيل كل الليدز إكسيل</button></div>';
     $('#xls2').onclick = () => exportXlsx($('#xls2'));
   }
   function viewTpl(el) {
     el.innerHTML = '<p class="muted">النصوص دي متخزنة في الشيت (تبويب «رسائل المتابعة»)، وتقدر تعدلها من هنا أو من الشيت. المتغيرات: {{الاسم}} {{المعرض}} {{المدينة}} {{ملاحظة}} {{المرسل}} {{رابط_الحجز}}</p>' +
       steps().concat(replies()).map((t) => '<div class="card"><span class="pill ' + (t.kind === 'خطوة' ? 's-seq' : 's-talk') + '">' + esc(t.kind === 'خطوة' ? 'خطوة ' + t.order + (t.loop ? ' · بتتكرر' : '') : 'رد: ' + t.trigger) + '</span>' +
         '<h3 style="margin-top:6px">' + esc(t.title) + '</h3>' + (t.kind === 'خطوة' && t.order > 1 ? '<p class="muted">بعد ' + t.afterHours + ' ساعة من اللي قبلها</p>' : '') +
-        '<div class="say msg">' + esc(t.body) + '</div>' + (t.voice ? '<div class="voice"><b>🎙️ الفويس</b>' + esc(t.voice) + '</div>' : '') + '<div class="row"><button class="btn sm" data-et="' + esc(t.id) + '">✏️ تعديل</button></div></div>').join('');
+        '<div class="say msg">' + esc(t.body) + '</div>' + (t.voice ? '<div class="voice"><b>' + I('mic') + 'الفويس</b>' + esc(t.voice) + '</div>' : '') + '<div class="row"><button class="btn sm" data-et="' + esc(t.id) + '">' + I('pen-line') + 'تعديل</button></div></div>').join('');
     $$('[data-et]', el).forEach((b) => {
       b.onclick = () => {
         const t = tplById(b.dataset.et);
-        openSheet('<h2>✏️ ' + esc(t.title) + '</h2><label class="field"><span>العنوان</span><input id="tT" value="' + esc(t.title) + '"></label>' + (t.kind === 'خطوة' ? '<label class="field"><span>بعد كام ساعة من الرسالة اللي قبلها (المدرب: ماتعدّيش 24)</span><input id="tH" type="number" value="' + esc(t.afterHours) + '"></label>' : '') +
+        openSheet('<h2>' + I('pen-line') + '' + esc(t.title) + '</h2><label class="field"><span>العنوان</span><input id="tT" value="' + esc(t.title) + '"></label>' + (t.kind === 'خطوة' ? '<label class="field"><span>بعد كام ساعة من الرسالة اللي قبلها (المدرب: ماتعدّيش 24)</span><input id="tH" type="number" value="' + esc(t.afterHours) + '"></label>' : '') +
           '<label class="field"><span>النص</span><textarea id="tB" style="min-height:180px">' + esc(t.body) + '</textarea></label>' + (t.kind === 'خطوة' ? '<label class="field"><span>نص الفويس</span><textarea id="tV">' + esc(t.voice) + '</textarea></label>' : '') +
-          '<label class="field"><span>ملاحظة لك</span><textarea id="tP" style="min-height:60px">' + esc(t.tip) + '</textarea></label><button class="btn primary big" id="tS">💾 حفظ</button>', (p, close) => {
+          '<label class="field"><span>ملاحظة لك</span><textarea id="tP" style="min-height:60px">' + esc(t.tip) + '</textarea></label><button class="btn primary big" id="tS">' + I('check') + 'حفظ</button>', (p, close) => {
           $('#tS', p).onclick = async (e) => {
             const d = { id: t.id, title: $('#tT', p).value, body: $('#tB', p).value, tip: $('#tP', p).value };
             if ($('#tH', p)) d.afterHours = Number($('#tH', p).value) || 24;
             if ($('#tV', p)) d.voice = $('#tV', p).value;
             await act(e.currentTarget, () => api('crmFuSaveTemplate', 'template', d));
-            Object.assign(t, d); toast('اتحفظ ✅'); close(); viewTpl(el);
+            Object.assign(t, d); toast('اتحفظ ' + I('check') + ''); close(); viewTpl(el);
           };
         });
       };
@@ -556,13 +558,13 @@
       '<label class="field"><span>رابط صفحة الحجز</span><input id="sB" dir="ltr" value="' + esc(c.bookingUrl) + '"></label>' +
       '<div class="grid2"><label class="field"><span>هدف الرسايل باليوم</span><input id="sG" type="number" value="' + esc(c.dailyGoal) + '"></label><label class="field"><span>المتابعة كل كام ساعة</span><input id="sH" type="number" value="' + esc(c.hours) + '"></label></div>' +
       '<label class="field"><span>العرض الحالي (كل سطر لوحده)</span><textarea id="sO">' + esc(S.board.offer.lines.join('\n')) + '</textarea></label>' +
-      '<button class="btn primary big" id="sS">💾 حفظ الإعدادات</button></div>' +
-      '<div class="box"><h3>المظهر</h3><div class="row"><button class="btn" id="theme">' + (S.theme === 'dark' ? '☀️ فاتح' : '🌙 غامق') + '</button></div></div>' +
-      '<div class="box"><div class="row"><button class="btn" id="xls3">⬇️ تنزيل إكسيل</button>' + (DEMO ? '<button class="btn ghost" id="resetDemo">↺ رجّع البيانات التجريبية</button>' : '<button class="btn ghost" id="logout">تسجيل خروج</button>') + '</div></div>';
+      '<button class="btn primary big" id="sS">' + I('check') + 'حفظ الإعدادات</button></div>' +
+      '<div class="box"><h3>المظهر</h3><div class="row"><button class="btn" id="theme">' + (S.theme === 'dark' ? '' + I('sun') + 'فاتح' : '' + I('moon') + 'غامق') + '</button></div></div>' +
+      '<div class="box"><div class="row"><button class="btn" id="xls3">' + I('download') + 'تنزيل إكسيل</button>' + (DEMO ? '<button class="btn ghost" id="resetDemo">' + I('rotate-ccw') + 'رجّع البيانات التجريبية</button>' : '<button class="btn ghost" id="logout">تسجيل خروج</button>') + '</div></div>';
     $('#sS').onclick = async (e) => {
       const d = { sender: $('#sN').value, bookingUrl: $('#sB').value, dailyGoal: Number($('#sG').value) || 15, hours: Number($('#sH').value) || 24, offer: { title: S.board.offer.title, lines: $('#sO').value.split('\n').map((l) => l.trim()).filter(Boolean) } };
       await act(e.currentTarget, () => api('crmFuConfig', d));
-      Object.assign(S.board.config, d); S.board.offer = d.offer; toast('اتحفظ ✅');
+      Object.assign(S.board.config, d); S.board.offer = d.offer; toast('اتحفظ ' + I('check') + '');
     };
     $('#theme').onclick = () => { S.theme = S.theme === 'dark' ? 'light' : 'dark'; LS.set('fu-theme', S.theme); document.documentElement.dataset.theme = S.theme; viewSet(el); };
     $('#xls3').onclick = () => exportXlsx($('#xls3'));
