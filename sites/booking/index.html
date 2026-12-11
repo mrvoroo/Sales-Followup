@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0e0716">
-<title>احجز مكالمة مع ماجنيفاي</title>
+<title>احجز مكالمة مع ماجمافاي</title>
 <meta name="claude:search" content="صفحة عربية لحجز مكالمة مدتها 20 دقيقة: يختار الزائر يومًا من يومين ووقتًا متاحًا، ثم يكتب بياناته وسبب الحجز. تصميم داكن بلون وردي. تشبه صفحة مواعيد مثل كالندلي.">
 <meta name="description" content="مكالمة 20 دقيقة نفهم فيها وضع معرضك، ونقولك بصراحة إذا نقدر نجيب لك عملاء أكثر من تيك توك وسناب.">
-<meta property="og:title" content="احجز مكالمة مع ماجنيفاي">
+<meta property="og:title" content="احجز مكالمة مع ماجمافاي">
 <meta property="og:description" content="20 دقيقة نفهم فيها معرضك ونقولك بصراحة إذا نقدر نجيب لك عملاء أكثر.">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -98,14 +98,14 @@
 <div class="glow" aria-hidden="true"></div>
 <main class="wrap">
   <section class="intro">
-    <div class="brand"><img src="logo.webp" alt="" width="40" height="40">ماجنيفاي · شريك نمو معارض الأثاث</div>
+    <div class="brand"><img src="logo.webp" alt="" width="40" height="40">ماجمافاي · شريك نمو معارض الأثاث</div>
     <h1>احجز مكالمة <em>20 دقيقة</em></h1>
     <p class="lead">نفهم فيها وضع معرضك، ونقولك بصراحة إذا نقدر نجيب لك عملاء أكثر من تيك توك وسناب، ولا.</p>
     <div class="perks" id="perks"></div>
     <div class="points" id="points"></div>
   </section>
   <section class="card" id="card"><div class="loading"><span class="spin"></span> نجيب المواعيد المتاحة…</div></section>
-  <footer>ماجنيفاي · magmafyogp.com</footer>
+  <footer>ماجمافاي · magmafyogp.com</footer>
 </main>
 <script src="icons.js"></script>
 <script src="config.js"></script>
@@ -225,7 +225,7 @@
   function done(j) {
     const start = new Date(S.slot.iso), end = new Date(start.getTime() + 30 * 60000);
     const g = (d) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
-    const gcal = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('مكالمة ماجنيفاي · ' + (S.form.business || '')) + '&dates=' + g(start) + '/' + g(end) + (j.meetLink ? '&details=' + encodeURIComponent(j.meetLink) : '');
+    const gcal = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('مكالمة ماجمافاي · ' + (S.form.business || '')) + '&dates=' + g(start) + '/' + g(end) + (j.meetLink ? '&details=' + encodeURIComponent(j.meetLink) : '');
     card.innerHTML = stepsBar(3) + '<div class="ok-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h2>تم الحجز، نشوفك قريب</h2><div class="picked">' + I('calendar-clock') + S.slot.label.top + ' ' + S.slot.label.sub + ' · الساعة ' + t12(S.slot.t) + '</div>' +
       '<p>' + (j.meetLink ? 'رابط الاجتماع: <a href="' + esc(j.meetLink) + '" style="color:var(--accent)" target="_blank" rel="noopener">افتح جوجل ميت</a><br>' : '') + 'أرسلنا لك التفاصيل على الإيميل، وبنكلمك على الواتساب قبل الموعد.</p>' +
       '<p class="muted">عشان نستفيد من الـ 20 دقيقة: جهّز حساب المعرض على تيك توك أو إنستجرام، وأكثر شي تبي تحسّنه.</p>' +

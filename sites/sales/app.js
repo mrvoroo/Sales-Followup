@@ -185,7 +185,7 @@
   }
 
   function renderError(msg, old) {
-    $('#app').innerHTML = '<div class="login"><img class="logo-img" src="logo.webp" alt="ماجنيفاي" width="72" height="72"><h2 style="margin-top:12px">مش قادر أفتح المتابعة</h2><p class="err">' + esc(msg) + '</p>' +
+    $('#app').innerHTML = '<div class="login"><img class="logo-img" src="logo.webp" alt="ماجمافاي" width="72" height="72"><h2 style="margin-top:12px">مش قادر أفتح المتابعة</h2><p class="err">' + esc(msg) + '</p>' +
       '<div class="row"><button class="btn primary" id="retry">جرّب تاني</button>' + (old ? '<a class="btn" href="?demo">افتح النسخة التجريبية</a>' : '') + '<button class="btn ghost" id="out">تسجيل خروج</button></div></div>';
     $('#retry').onclick = () => load();
     $('#out').onclick = () => { LS.set('fu-token', ''); renderLogin(); };
@@ -193,7 +193,7 @@
 
   function renderLogin() {
     const needUrl = !API;
-    $('#app').innerHTML = '<div class="login"><img class="logo-img" src="logo.webp" alt="ماجنيفاي" width="72" height="72"><h2 style="margin-top:12px">مركز المبيعات</h2><p class="muted">ادخل باسم المستخدم والرقم السري</p>' +
+    $('#app').innerHTML = '<div class="login"><img class="logo-img" src="logo.webp" alt="ماجمافاي" width="72" height="72"><h2 style="margin-top:12px">مركز المبيعات</h2><p class="muted">ادخل باسم المستخدم والرقم السري</p>' +
       (needUrl ? '<label class="field"><span>رابط السيرفر (آخره /exec)</span><input id="url" dir="ltr" inputmode="url" placeholder="https://script.google.com/macros/s/…/exec"></label>' : '') +
       '<label class="field"><span>اسم المستخدم</span><input id="un" dir="ltr" autocomplete="username" autocapitalize="none" spellcheck="false"></label>' +
       '<label class="field"><span>الرقم السري</span><input id="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="current-password" dir="ltr" style="letter-spacing:.4em"></label>' +
@@ -217,12 +217,12 @@
   function render() {
     if (!S.board) return;
     const due = S.board.rows.filter(isDue).length;
-    $('#app').innerHTML = '<div class="wrap" id="view"></div><nav class="nav"><div class="nav-brand"><img src="logo.webp" alt="" width="34" height="34">ماجنيفاي</div>' + TABS.map((t) =>
+    $('#app').innerHTML = '<div class="wrap" id="view"></div><nav class="nav"><div class="nav-brand"><img src="logo.webp" alt="" width="34" height="34">ماجمافاي</div>' + TABS.map((t) =>
       '<button data-tab="' + t[0] + '" class="' + (S.tab === t[0] ? 'on' : '') + '"><b>' + I(t[1]) + '</b><span>' + t[2] + '</span>' + (t[0] === 'today' && due ? ' <span class="dot">' + due + '</span>' : '') + '</button>').join('') + '</nav>';
     $$('.nav button').forEach((b) => { b.onclick = () => { const go = () => { S.tab = b.dataset.tab; LS.set('fu-tab', S.tab); render(); window.scrollTo(0, 0); }; if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(go); else go(); }; });
     ({ today: viewToday, leads: viewLeads, call: viewCall, obj: viewObj, more: viewMore })[S.tab]($('#view'));
   }
-  const head = (title, sub) => '<header class="top"><div class="brand"><img src="logo.webp" alt="" width="22" height="22">ماجنيفاي · مركز المبيعات</div><h1>' + title + '</h1>' + (sub ? '<p>' + sub + '</p>' : '') + (DEMO ? '<span class="demo-badge">نسخة تجريبية: البيانات مش حقيقية</span>' : '') + '</header>';
+  const head = (title, sub) => '<header class="top"><div class="brand"><img src="logo.webp" alt="" width="22" height="22">ماجمافاي · مركز المبيعات</div><h1>' + title + '</h1>' + (sub ? '<p>' + sub + '</p>' : '') + (DEMO ? '<span class="demo-badge">نسخة تجريبية: البيانات مش حقيقية</span>' : '') + '</header>';
 
   function leadCard(r, opts) {
     const sug = suggestion(r);
