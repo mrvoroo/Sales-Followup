@@ -130,7 +130,16 @@
     toast('اتنسخ ' + I('check') + '');
   }
   const waDigits = (p) => { let d = String(p || '').replace(/[٠-٩]/g, (c) => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/\D/g, ''); if (d.startsWith('00')) d = d.slice(2); if (/^05\d{8}$/.test(d)) d = '966' + d.slice(1); if (/^5\d{8}$/.test(d)) d = '966' + d; return d.length >= 8 ? d : ''; };
-  const waLink = (r, text) => { const d = waDigits(r.phone); return d ? 'https://wa.me/' + d + (text ? '?text=' + encodeURIComponent(text) : '') : ''; };
+  // On Android the link goes straight to WhatsApp Business (package com.whatsapp.w4b); if it is not installed, Chrome falls back to wa.me.
+  const IS_ANDROID = /Android/i.test(navigator.userAgent);
+  const waLink = (r, text) => {
+    const d = waDigits(r.phone); if (!d) return '';
+    const web = 'https://wa.me/' + d + (text ? '?text=' + encodeURIComponent(text) : '');
+    if (!IS_ANDROID) return web;
+    return 'intent://send/?phone=' + d + (text ? '&text=' + encodeURIComponent(text) : '') + '#Intent;scheme=whatsapp;package=com.whatsapp.w4b;S.browser_fallback_url=' + encodeURIComponent(web) + ';end';
+  };
+  const openLink = (u) => { if (/^intent:/.test(u)) location.href = u; else window.open(u, '_blank', 'noopener'); };
+  document.addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('a[href^="intent:"]'); if (a) { e.preventDefault(); location.href = a.getAttribute('href'); } }, true);
   const igHandle = (r) => String(r.instagram || '').replace(/^@/, '').replace(/.*instagram\.com\//i, '').replace(/[/?#].*$/, '');
   const igLink = (r) => { const h = igHandle(r); return h ? 'https://ig.me/m/' + h : ''; };
   const igProfile = (r) => { const h = igHandle(r); return h ? 'https://www.instagram.com/' + h + '/' : ''; };
@@ -344,7 +353,7 @@
       sel.value = sug ? sug.id : (steps()[0] || {}).id;
       sel.onchange = showTpl; showTpl();
       $('#cpMsg', p).onclick = () => copy($('#msgText', p).value);
-      const wm = $('#waMsg', p); if (wm) wm.onclick = () => window.open(waLink(r, $('#msgText', p).value), '_blank', 'noopener');
+      const wm = $('#waMsg', p); if (wm) wm.onclick = () => openLink(waLink(r, $('#msgText', p).value));
       const cp = $('#cpPhone', p); if (cp) cp.onclick = () => copy(r.phone);
       $('#sent', p).onclick = async (e) => {
         const res = await act(e.currentTarget, () => api('crmFuSent', r.id, { templateId: sel.value, text: $('#msgText', p).value, channel: waLink(r) ? 'واتساب' : 'إنستجرام' }));
