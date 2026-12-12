@@ -139,6 +139,22 @@
     return 'intent://send/?phone=' + d + (text ? '&text=' + encodeURIComponent(text) : '') + '#Intent;scheme=whatsapp;package=com.whatsapp.w4b;S.browser_fallback_url=' + encodeURIComponent(web) + ';end';
   };
   const openLink = (u) => { if (/^intent:/.test(u)) location.href = u; else window.open(u, '_blank', 'noopener'); };
+  // iOS: hide the bottom bar while typing, and redraw after coming back from WhatsApp so the card is never left half-painted.
+  const isField = (t) => t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName);
+  document.addEventListener('focusin', (e) => { if (isField(e.target)) document.body.classList.add('typing'); });
+  document.addEventListener('focusout', () => setTimeout(() => { if (!isField(document.activeElement)) document.body.classList.remove('typing'); }, 80));
+  const repaint = () => {
+    const y = window.scrollY;
+    document.body.classList.add('rp');
+    requestAnimationFrame(() => requestAnimationFrame(() => { document.body.classList.remove('rp'); window.scrollTo(window.scrollX, y); }));
+  };
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { if (isField(document.activeElement)) document.activeElement.blur(); document.body.classList.remove('typing'); }
+    else repaint();
+  });
+  window.addEventListener('pageshow', repaint);
+  window.addEventListener('focus', repaint);
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', () => { if (!isField(document.activeElement)) document.body.classList.remove('typing'); });
   document.addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('a[href^="intent:"]'); if (a) { e.preventDefault(); location.href = a.getAttribute('href'); } }, true);
   const igHandle = (r) => String(r.instagram || '').replace(/^@/, '').replace(/.*instagram\.com\//i, '').replace(/[/?#].*$/, '');
   const igLink = (r) => { const h = igHandle(r); return h ? 'https://ig.me/m/' + h : ''; };
@@ -304,8 +320,8 @@
     const sh = $('#sheet');
     sh.innerHTML = '<div class="panel"><button class="x" aria-label="قفل">' + I('x') + '</button>' + html + '</div>';
     sh.hidden = false;
-    document.body.style.overflow = 'hidden';
-    const close = () => { sh.hidden = true; sh.innerHTML = ''; document.body.style.overflow = ''; };
+    document.body.classList.add('sheet-open');
+    const close = () => { sh.hidden = true; sh.innerHTML = ''; document.body.classList.remove('sheet-open', 'typing'); };
     $('.x', sh).onclick = close;
     sh.onclick = (e) => { if (e.target === sh) close(); };
     if (onMount) onMount($('.panel', sh), close);
