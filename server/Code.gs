@@ -87,6 +87,7 @@ function onOpen() {
     .addItem('② استيراد الليدز من الـ CRM', 'importFromCrm')
     .addItem('➕ إضافة مستخدم', 'addUserPrompt')
     .addItem('❌ إلغاء حجز', 'cancelBookingPrompt')
+    .addItem('✏️ تصحيح اسم ماجمافاي في الشيت', 'fixBrandName')
     .addItem('🔄 استيراد كل ساعة (تشغيل)', 'enableHourlyImport')
     .addItem('⏸ إيقاف الاستيراد كل ساعة', 'disableHourlyImport')
     .addToUi();
@@ -209,7 +210,7 @@ function doPost(e) {
 }
 
 const API_ = {
-  crmFuBoard: () => crmFuBoard(), crmFuSave: crmFuSave, crmFuStatus: crmFuStatus, crmFuSent: crmFuSent, crmFuAdd: crmFuAdd,
+  crmFuBoard: () => { fixBrandNameOnce_(); return crmFuBoard(); }, crmFuSave: crmFuSave, crmFuStatus: crmFuStatus, crmFuSent: crmFuSent, crmFuAdd: crmFuAdd,
   crmFuSaveTemplate: crmFuSaveTemplate, crmFuConfig: crmFuConfig, crmFuSaveCall: crmFuSaveCall, crmFuImport: () => { requireMember_(); return { ok: true, added: importFromCrm() }; }
 };
 
@@ -853,6 +854,19 @@ function cancelBookingPrompt() {
   const del = ui.alert('حجز تجريبي؟', 'تمسح كمان الليد بتاعه من تبويب «الليدز»؟', ui.ButtonSet.YES_NO) === ui.Button.YES;
   ui.alert('اتلغى ' + cancelBooking_(r.getResponseText().trim(), del) + ' ✅ والميعاد بقى متاح تاني.');
 }
+/**
+ * Corrects the agency name everywhere in this spreadsheet (templates, replies, objections, leads, log).
+ * Catches the old misspellings: ماجنيفاي / ماجنيفاى / ماغنيفاي / Magnifai / Magnify(ai).
+ */
+function fixBrandName() {
+  const ss = ss_();
+  let n = 0;
+  n += ss.createTextFinder('ما[جغ]ن[يى]ف[اآ][يى]').useRegularExpression(true).replaceAllWith('ماجمافاي');
+  n += ss.createTextFinder('[Mm]agnif(ai|y|i)\\b').useRegularExpression(true).matchCase(false).replaceAllWith('Magmafy');
+  setProp_('BRAND_FIX_V1', new Date().toISOString());
+  return n;
+}
+function fixBrandNameOnce_() { if (!prop_('BRAND_FIX_V1', '')) { try { fixBrandName(); } catch (e) {} } }
 /** One-off: cancels the most recent booking and deletes its test lead. Run it from the Apps Script editor. */
 function cancelLastTestBooking() { return cancelBooking_('', true); }
 
