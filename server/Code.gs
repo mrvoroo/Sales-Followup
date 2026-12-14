@@ -856,7 +856,7 @@ function cancelBookingPrompt() {
 }
 /**
  * Corrects the agency name everywhere in this spreadsheet (templates, replies, objections, leads, log).
- * Catches the old misspellings: ماجنيفاي / ماجنيفاى / ماغنيفاي / Magnifai / Magnify(ai).
+ * Catches the old misspellings of the name (Arabic and English).
  */
 function fixBrandName() {
   const ss = ss_();
