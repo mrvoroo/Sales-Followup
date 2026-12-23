@@ -87,6 +87,7 @@ function onOpen() {
     .addItem('② استيراد الليدز من الـ CRM', 'importFromCrm')
     .addItem('➕ إضافة مستخدم', 'addUserPrompt')
     .addItem('❌ إلغاء حجز', 'cancelBookingPrompt')
+    .addItem('🎥 رابط زوم للمكالمات', 'setZoomLinkPrompt')
     .addItem('✏️ تصحيح اسم ماجمافاي في الشيت', 'fixBrandName')
     .addItem('🔄 استيراد كل ساعة (تشغيل)', 'enableHourlyImport')
     .addItem('⏸ إيقاف الاستيراد كل ساعة', 'disableHourlyImport')
@@ -825,7 +826,7 @@ function fuBook_(b) {
     if (team) MailApp.sendEmail({ to: team, subject: '📅 حجز جديد: ' + d.business + ' · ' + Utilities.formatDate(start, TZ_, 'EEE d MMM HH:mm'),
       body: [d.name + ' · ' + d.business, d.phone + ' · ' + d.email, d.link, '', notes, '', meetLink ? 'رابط الاجتماع: ' + meetLink : ''].filter((x) => x !== undefined).join('\n') });
   } catch (err) { logError_('book:mail', err, { id: booking.id }); }
-  return { ok: true, bookingId: booking.id, meetLink: meetLink };
+  return { ok: true, bookingId: booking.id, meetLink: meetLink || zoomLink_() };
 }
 
 /** Cancels a booking: status «ملغي» (frees the slot) and deletes its calendar event. removeLead: also deletes the lead row (for test bookings). */
@@ -870,25 +871,41 @@ function fixBrandNameOnce_() { if (!prop_('BRAND_FIX_V1', '')) { try { fixBrandN
 /** One-off: cancels the most recent booking and deletes its test lead. Run it from the Apps Script editor. */
 function cancelLastTestBooking() { return cancelBooking_('', true); }
 
-/** Calendar event with a Meet link (needs the «Google Calendar API» service added in Apps Script; without it: an event, no Meet link). */
+/** Zoom room link used for every booking. Empty = Google Meet, as before. */
+function zoomLink_() { return prop_('ZOOM_LINK').trim(); }
+function isZoomLink_(v) { return /^https:\/\/([a-z0-9-]+\.)*zoom\.us\/\S+$/i.test(v); }
+function setZoomLinkPrompt() {
+  const ui = SpreadsheetApp.getUi();
+  const r = ui.prompt('رابط زوم', 'الصق رابط غرفة زوم اللي هتتبعت مع كل حجز (بيبدأ بـ https://). لو فاضي: نرجع لجوجل ميت.', ui.ButtonSet.OK_CANCEL);
+  if (r.getSelectedButton() !== ui.Button.OK) return;
+  const v = r.getResponseText().trim();
+  if (v && !isZoomLink_(v)) { ui.alert('الرابط ده مش رابط زوم صحيح. انسخه من تطبيق زوم وجرّب تاني.'); return; }
+  setProp_('ZOOM_LINK', v);
+  ui.alert(v ? 'تمام، كل حجز جديد هيطلع برابط زوم.' : 'تمام، رجعنا لجوجل ميت.');
+}
+
+/** Calendar event with the Zoom link, or with a Meet link when no Zoom link is set (Meet needs the «Google Calendar API» service added in Apps Script; without it: an event, no Meet link). */
 function createMeeting_(booking, d, notes) {
   const calId = prop_('CALENDAR_ID', 'primary');
   const end = new Date(booking.start.getTime() + meetingMinutes_() * 60000);
   const summary = 'ماجمافاي × ' + d.business;
-  const description = [d.name + ' · ' + d.business, d.phone + ' · ' + d.email, d.link ? 'حساب المعرض: ' + d.link : '', '', notes].filter(String).join('\n');
+  const zoom = zoomLink_();
+  const description = [zoom ? 'رابط الاجتماع (زوم): ' + zoom : '', d.name + ' · ' + d.business, d.phone + ' · ' + d.email, d.link ? 'حساب المعرض: ' + d.link : '', '', notes].filter(String).join('\n');
   if (typeof Calendar !== 'undefined' && Calendar.Events) {
-    const ev = Calendar.Events.insert({
+    const event = {
       summary: summary, description: description,
       start: { dateTime: booking.start.toISOString(), timeZone: TZ_ }, end: { dateTime: end.toISOString(), timeZone: TZ_ },
       attendees: [{ email: d.email, displayName: d.name }],
-      reminders: { useDefault: false, overrides: [{ method: 'popup', minutes: 15 }, { method: 'email', minutes: 60 }] },
-      conferenceData: { createRequest: { requestId: booking.id + '-' + Date.now(), conferenceSolutionKey: { type: 'hangoutsMeet' } } }
-    }, calId, { conferenceDataVersion: 1, sendUpdates: 'all' });
-    return { id: ev.id, link: ev.hangoutLink || '' };
+      reminders: { useDefault: false, overrides: [{ method: 'popup', minutes: 15 }, { method: 'email', minutes: 60 }] }
+    };
+    if (zoom) event.location = zoom;
+    else event.conferenceData = { createRequest: { requestId: booking.id + '-' + Date.now(), conferenceSolutionKey: { type: 'hangoutsMeet' } } };
+    const ev = Calendar.Events.insert(event, calId, { conferenceDataVersion: 1, sendUpdates: 'all' });
+    return { id: ev.id, link: zoom || ev.hangoutLink || '' };
   }
   const cal = CalendarApp.getCalendarById(calId) || CalendarApp.getDefaultCalendar();
-  const ev = cal.createEvent(summary, booking.start, end, { description: description, guests: d.email, sendInvites: true });
-  return { id: ev.getId(), link: '' };
+  const ev = cal.createEvent(summary, booking.start, end, { description: description, location: zoom, guests: d.email, sendInvites: true });
+  return { id: ev.getId(), link: zoom };
 }
 
 // GENERATED from sales-kit/content.json by sales-kit/build.mjs. Do not edit by hand.

@@ -132,7 +132,7 @@
   const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const I = (n) => window.ICON(n);
   const card = $('#card');
-  $('#perks').innerHTML = [['timer', '20 دقيقة بس'], ['video', 'جوجل ميت'], ['target', 'متخصصين في معارض الأثاث']].map((p) => '<span>' + I(p[0]) + p[1] + '</span>').join('');
+  $('#perks').innerHTML = [['timer', '20 دقيقة بس'], ['video', 'زوم'], ['target', 'متخصصين في معارض الأثاث']].map((p) => '<span>' + I(p[0]) + p[1] + '</span>').join('');
   $('#points').innerHTML = '<h2>وش يصير في المكالمة؟</h2>' + [['search', 'نفهم وضع معرضك', 'كم عميل يدخل الحين، ومن وين يجون.'], ['trending-up', 'نوريك الطريقة', 'كيف نوصّل معرضك للي يدورون أثاث في مدينتك.'], ['handshake', 'تقرر بنفسك', 'بدون ضغط: إذا ما نناسبك نقولك بصراحة.']]
     .map((p, k) => '<div><i>' + I(p[0]) + '</i><p><b>' + p[1] + '</b><span>' + p[2] + '</span></p><span class="n">0' + (k + 1) + '</span></div>').join('') + '<p class="go">اختر الوقت اللي يناسبك من تحت 👇</p>';
   const S = { days: [], day: 0, slot: null, channels: [] };
@@ -239,7 +239,7 @@
     const g = (d) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
     const gcal = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('مكالمة ماجمافاي · ' + (S.form.business || '')) + '&dates=' + g(start) + '/' + g(end) + (j.meetLink ? '&details=' + encodeURIComponent(j.meetLink) : '');
     card.innerHTML = stepsBar(3) + '<div class="ok-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h2>تم الحجز، نشوفك قريب</h2><div class="picked">' + I('calendar-clock') + S.slot.label.top + ' ' + S.slot.label.sub + ' · الساعة ' + t12(S.slot.t) + '</div>' +
-      '<p>' + (j.meetLink ? 'رابط الاجتماع: <a href="' + esc(j.meetLink) + '" style="color:var(--accent)" target="_blank" rel="noopener">افتح جوجل ميت</a><br>' : '') + 'أرسلنا لك التفاصيل على الإيميل، وبنكلمك على الواتساب قبل الموعد.</p>' +
+      '<p>' + (j.meetLink ? 'رابط الاجتماع: <a href="' + esc(j.meetLink) + '" style="color:var(--accent)" target="_blank" rel="noopener">' + (/zoom\.us\//.test(j.meetLink) ? 'افتح زوم' : 'افتح رابط المكالمة') + '</a><br>' : '') + 'أرسلنا لك التفاصيل على الإيميل، وبنكلمك على الواتساب قبل الموعد.</p>' +
       '<p class="muted">عشان نستفيد من الـ 20 دقيقة: جهّز حساب المعرض على تيك توك أو إنستجرام، وأكثر شي تبي تحسّنه.</p>' +
       '<a class="btn" href="' + gcal + '" target="_blank" rel="noopener">' + I('calendar') + 'أضف الموعد لتقويمك</a>';
   }

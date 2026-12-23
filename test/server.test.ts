@@ -100,6 +100,11 @@ describe('the booking page', () => {
     expect(sim.mails.length).toBe(1);
     const again2 = sim.get({ action: 'fslots' }) as { days: { slots: { iso: string; free: boolean }[] }[] };
     expect(again2.days.flatMap((d) => d.slots).find((x) => x.iso === slot.iso)?.free).toBe(false);
+    sim.run('setProp_', 'ZOOM_LINK', 'https://us05web.zoom.us/j/123456789?pwd=abc');
+    expect(sim.run('isZoomLink_', 'https://us05web.zoom.us/j/123456789?pwd=abc')).toBe(true);
+    expect(sim.run('isZoomLink_', 'https://meet.google.com/abc')).toBe(false);
+    expect(sim.run('isZoomLink_', 'https://zoom.us.evil.com/j/1')).toBe(false);
+    expect((sim.run('createMeeting_', { id: 'B-9', start: new Date(slot.iso) }, { name: 'a', business: 'b', phone: '1', email: 'a@b.co' }, '') as { link: string }).link).toContain('zoom.us/j/123456789');
     sim.run('cancelLastTestBooking');
     const after = sim.get({ action: 'fslots' }) as { days: { slots: { iso: string; free: boolean }[] }[] };
     expect(after.days.flatMap((d) => d.slots).find((x) => x.iso === slot.iso)?.free).toBe(true);
